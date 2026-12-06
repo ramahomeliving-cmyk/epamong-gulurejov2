@@ -110,7 +110,45 @@
     .stat-val { font-size: 17px; font-weight: 800; margin-top: 4px; color: var(--text); }
     .stat-sub { font-size: 11px; margin-top: 3px; font-weight: 600; }
 
-    /* CAMERA / PHOTO UPLOAD */
+    /* LIVE CAMERA BINGKAI KOTAK 1:1 (PRESENSI SELFIE) */
+    .live-cam-frame {
+      width: 100%;
+      max-width: 300px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #0f172a;
+      border: 3px solid var(--primary);
+      box-shadow: 0 6px 18px rgba(15, 81, 50, 0.18);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .live-cam-frame video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1); /* Efek cermin alami untuk kamera depan */
+      display: block;
+    }
+    .live-cam-status {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.72);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* CAMERA / PHOTO UPLOAD (KINERJA & FALLBACK) */
     .cam-box {
       border: 2px dashed #cbd5e1; border-radius: 14px; padding: 16px; text-align: center;
       background: #f8fafc; cursor: pointer; position: relative; overflow: hidden;
@@ -158,12 +196,12 @@
 
     /* MODAL & TOAST */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 60;
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 60;
       display: flex; align-items: flex-end; justify-content: center;
     }
     .modal-sheet {
       background: #fff; width: 100%; max-width: 540px; border-top-left-radius: 24px; border-top-right-radius: 24px;
-      padding: 20px; max-height: 90vh; overflow-y: auto; animation: slideUp 0.2s ease-out;
+      padding: 20px; max-height: 92vh; overflow-y: auto; animation: slideUp 0.2s ease-out;
     }
     @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
 
@@ -449,25 +487,34 @@
   </nav>
 </div>
 
-<!-- MODAL SELFIE PRESENSI -->
+<!-- MODAL LIVE CAMERA SELFIE PRESENSI -->
 <div id="modalPresensi" class="modal-backdrop hidden">
   <div class="modal-sheet">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-      <h3 id="modalPresensiTitle" style="font-size:16px;font-weight:800;">Presensi Masuk</h3>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <h3 id="modalPresensiTitle" style="font-size:16px;font-weight:800;">Presensi Masuk Kantor</h3>
       <button onclick="tutupModalPresensi()" style="border:none;background:#f1f5f9;padding:6px 10px;border-radius:8px;font-weight:700;">✕</button>
     </div>
     <p id="modalGpsInfo" style="font-size:12px;color:var(--primary);margin-bottom:12px;font-weight:600;">Koordinat GPS siap.</p>
-    <div class="cam-box" onclick="document.getElementById('inputFotoPresensi').click()">
+
+    <!-- BINGKAI KOTAK 1:1 KAMERA LANGSUNG -->
+    <div id="liveCamContainer" class="live-cam-frame">
+      <video id="videoSelfie" autoplay playsinline muted></video>
+      <div id="liveCamBadge" class="live-cam-status">Posisikan wajah di dalam kotak</div>
+    </div>
+
+    <!-- FALLBACK JIKA BROWSER MEMBLOKIR KAMERA LANGSUNG -->
+    <div id="fallbackCamContainer" class="cam-box hidden" onclick="document.getElementById('inputFotoPresensi').click()">
       <div id="camPlaceholderPres">
         <div style="font-size:28px;">🤳</div>
         <div style="font-size:13px;font-weight:700;margin-top:4px;">Ambil Foto Selfie Kehadiran</div>
-        <div style="font-size:11px;color:var(--muted);">Pastikan wajah terlihat jelas</div>
+        <div style="font-size:11px;color:var(--muted);">Izin kamera langsung diblokir, tap untuk buka kamera HP</div>
       </div>
       <img id="previewFotoPresensi" class="cam-preview" />
     </div>
     <input type="file" id="inputFotoPresensi" accept="image/*" capture="user" class="hidden" onchange="prosesGambar(this, 'PRESENSI')" />
+
     <div style="margin-top:14px;">
-      <button class="btn btn-primary" onclick="kirimPresensi()">Kirim Presensi Sekarang</button>
+      <button class="btn btn-primary" onclick="kirimPresensi()">📸 Kirim Presensi Sekarang</button>
     </div>
   </div>
 </div>
@@ -485,6 +532,8 @@
   let base64Presensi = "";
   let base64Kinerja = "";
   let currentRekapData = null;
+  let activeCameraStream = null;
+  let isLiveCameraReady = false;
 
   // INISIALISASI SAAT HALAMAN DIBUKA
   window.addEventListener("DOMContentLoaded", () => {
@@ -613,7 +662,6 @@
     document.getElementById("hdrJabatanUser").innerText = `${currentUser.jabatan} • ${currentUser.wilayah}`;
     renderHeaderAvatar(currentUser.foto_url);
 
-    // Tampilkan Tab Admin jika Role = ADMIN atau ADMIN_ONLY
     if (currentUser.role === "ADMIN" || currentUser.role === "ADMIN_ONLY") {
       document.getElementById("nav-tabAdmin").classList.remove("hidden");
     }
@@ -637,7 +685,6 @@
         document.getElementById("cfgJamPulang").value = sysConfig.JAM_PULANG_MIN || "15:30";
         document.getElementById("cfgRadius").value = sysConfig.RADIUS_MAKS_METER || "150";
 
-        // Sinkronisasi foto_url terbaru dari Master_Pamong tanpa perlu logout
         const me = (initJson.pamong || []).find(p => String(p.id_pamong) === String(currentUser.id_pamong));
         if (me) {
           currentUser.foto_url = me.foto_url || "";
@@ -691,7 +738,7 @@
     document.getElementById("nav-" + tabId).classList.add("active");
   }
 
-  // KOMPRESI FOTO OTOMATIS (AGAR CEPAT DIUNGGAH DARI HP)
+  // KOMPRESI FOTO OTOMATIS (UNTUK LAPORAN KINERJA & FALLBACK)
   function prosesGambar(input, target) {
     const file = input.files[0];
     if (!file) return;
@@ -725,6 +772,74 @@
     reader.readAsDataURL(file);
   }
 
+  // LIVE CAMERA SELFIE BINGKAI KOTAK 1:1
+  async function nyalakanKameraSelfie() {
+    const video = document.getElementById("videoSelfie");
+    const liveBox = document.getElementById("liveCamContainer");
+    const fallbackBox = document.getElementById("fallbackCamContainer");
+    const badge = document.getElementById("liveCamBadge");
+
+    isLiveCameraReady = false;
+    liveBox.classList.remove("hidden");
+    fallbackBox.classList.add("hidden");
+    badge.innerText = "Menyalakan kamera depan...";
+
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error("Browser tidak mendukung getUserMedia");
+      }
+      activeCameraStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "user", width: { ideal: 720 }, height: { ideal: 720 } },
+        audio: false
+      });
+      video.srcObject = activeCameraStream;
+      await video.play();
+      isLiveCameraReady = true;
+      badge.innerText = "Posisikan wajah di dalam kotak";
+    } catch (err) {
+      // Fallback ke upload kamera standar jika izin ditolak / browser lama
+      liveBox.classList.add("hidden");
+      fallbackBox.classList.remove("hidden");
+      document.getElementById("previewFotoPresensi").style.display = "none";
+      document.getElementById("camPlaceholderPres").style.display = "block";
+    }
+  }
+
+  function matikanKameraSelfie() {
+    if (activeCameraStream) {
+      activeCameraStream.getTracks().forEach(track => track.stop());
+      activeCameraStream = null;
+    }
+    const video = document.getElementById("videoSelfie");
+    if (video) video.srcObject = null;
+    isLiveCameraReady = false;
+  }
+
+  // JEPRET FRAME KOTAK 1:1 DARI LIVE VIDEO SAAT KLIK KIRIM
+  function jepretFrameKotakSelfie() {
+    const video = document.getElementById("videoSelfie");
+    if (!video || !video.videoWidth || !video.videoHeight) return "";
+
+    const vw = video.videoWidth;
+    const vh = video.videoHeight;
+    const size = Math.min(vw, vh);
+    const sx = (vw - size) / 2;
+    const sy = (vh - size) / 2;
+
+    const canvas = document.createElement("canvas");
+    const targetSize = 640; // Resolusi tajam & ringan dikirim ke Drive
+    canvas.width = targetSize;
+    canvas.height = targetSize;
+    const ctx = canvas.getContext("2d");
+
+    // Balik horizontal agar hasil foto sesuai tampilan preview selfie
+    ctx.translate(targetSize, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(video, sx, sy, size, size, 0, 0, targetSize, targetSize);
+
+    return canvas.toDataURL("image/jpeg", 0.82);
+  }
+
   // PRESENSI MASUK / PULANG
   function bukaModalPresensi(tipe) {
     if (!currentCoords.lat) {
@@ -733,20 +848,31 @@
     }
     tipePresensiAktif = tipe;
     base64Presensi = "";
-    document.getElementById("previewFotoPresensi").style.display = "none";
-    document.getElementById("camPlaceholderPres").style.display = "block";
     document.getElementById("modalPresensiTitle").innerText = tipe === "MASUK" ? "Presensi Masuk Kantor" : "Presensi Pulang Kerja";
     document.getElementById("modalGpsInfo").innerText = `Lokasi Terkunci: ${currentCoords.lat}, ${currentCoords.lng}`;
     document.getElementById("modalPresensi").classList.remove("hidden");
+    nyalakanKameraSelfie();
   }
 
   function tutupModalPresensi() {
+    matikanKameraSelfie();
     document.getElementById("modalPresensi").classList.add("hidden");
   }
 
   async function kirimPresensi() {
-    if (!base64Presensi) return alert("Silakan ambil foto selfie kehadiran terlebih dahulu!");
-    showLoader("Mengirim presensi...");
+    // Jika live camera aktif, otomatis jepret wajah saat tombol diklik!
+    if (isLiveCameraReady) {
+      const hasilJepret = jepretFrameKotakSelfie();
+      if (hasilJepret) {
+        base64Presensi = hasilJepret;
+      }
+    }
+
+    if (!base64Presensi) {
+      return alert("Kamera belum siap atau foto selfie belum diambil. Izinkan akses kamera pada browser!");
+    }
+
+    showLoader("Mengambil foto & mengirim presensi...");
     try {
       const res = await fetch(API_URL, {
         method: "POST",
