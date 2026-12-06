@@ -489,7 +489,7 @@
     </div>
     <p id="modalGpsInfo" style="font-size:12px;color:var(--primary);margin-bottom:12px;font-weight:700;">Menghitung jarak dari Kalurahan...</p>
 
-    <!-- KOTAK PERINGATAN MERAH JIKA DI LUAR RADIUS -->
+    <!-- KOTAK PERINGATAN MERAH (HANYA MUNCUL JIKA DI LUAR RADIUS) -->
     <div id="modalRadiusAlert" class="alert-radius-box hidden"></div>
 
     <div id="liveCamContainer" class="live-cam-frame">
@@ -895,11 +895,15 @@
 
     document.getElementById("modalPresensiTitle").innerText = tipe === "MASUK" ? "Presensi Masuk Kantor" : "Presensi Pulang Kerja";
 
+    // Pastikan kotak peringatan selalu bersih/tersembunyi sebelum pengecekan jarak
+    alertEl.innerText = "";
+    alertEl.classList.add("hidden");
+
     if (jarak !== null) {
       infoEl.innerText = `Jarak lokasi saat ini: ${jarak.toLocaleString("id-ID")} meter dari Kalurahan`;
       if (jarak > radiusMaks) {
         infoEl.style.color = "var(--danger)";
-        alertEl.innerText = `Gagal presensi karena Anda berada di luar jangkauan area kantor kalurahan. Jarak Anda saat ini: ${jarak} meter. Batas radius yang diizinkan: ${radiusMaks} meter.`;
+        alertEl.innerText = `Tidak bisa melakukan presensi karena melebihi batas radius yang diizinkan (${radiusMaks} meter)`;
         alertEl.classList.remove("hidden");
         btnKirim.disabled = true;
         btnKirim.style.opacity = "0.45";
@@ -924,6 +928,7 @@
 
   function tutupModalPresensi() {
     matikanKameraSelfie();
+    document.getElementById("modalRadiusAlert").classList.add("hidden");
     document.getElementById("modalPresensi").classList.add("hidden");
   }
 
@@ -1292,6 +1297,10 @@
       });
       const json = await res.json();
       alert(json.message);
+      if (json.status === "success") {
+        sysConfig.RADIUS_MAKS_METER = updates.RADIUS_MAKS_METER;
+        updateStatusJarakHeader();
+      }
     } catch (e) {
       alert("Gagal menyimpan pengaturan.");
     }
