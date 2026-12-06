@@ -42,9 +42,7 @@
       display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px;
       overflow: hidden; flex-shrink: 0;
     }
-    .brand-badge img {
-      width: 100%; height: 100%; object-fit: cover; display: block;
-    }
+    .brand-badge img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .brand-title h1 { font-size: 15px; font-weight: 800; letter-spacing: 0.3px; }
     .brand-title p { font-size: 11px; opacity: 0.85; }
     .btn-logout {
@@ -57,7 +55,7 @@
     }
     .gps-pill {
       display: inline-flex; align-items: center; gap: 6px;
-      background: rgba(0,0,0,0.25); padding: 4px 10px; border-radius: 999px; font-size: 11px;
+      background: rgba(0,0,0,0.25); padding: 4px 10px; border-radius: 999px; font-size: 11px; cursor: pointer;
     }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: #facc15; }
     .dot.ok { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
@@ -101,7 +99,7 @@
     .btn-blue { background: #1d4ed8; color: #fff; }
     .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
     .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 9px; width: auto; }
-    .btn-danger-sm { background: #fee2e2; color: #b91c1c; border: none; padding: 5px 9px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .btn-danger-sm { background: #fee2e2; color: #b91c1c; border: none; padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
 
     /* STATUS GRID */
     .status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
@@ -110,45 +108,21 @@
     .stat-val { font-size: 17px; font-weight: 800; margin-top: 4px; color: var(--text); }
     .stat-sub { font-size: 11px; margin-top: 3px; font-weight: 600; }
 
-    /* LIVE CAMERA BINGKAI KOTAK 1:1 (PRESENSI SELFIE) */
+    /* LIVE CAMERA BINGKAI KOTAK 1:1 */
     .live-cam-frame {
-      width: 100%;
-      max-width: 300px;
-      aspect-ratio: 1 / 1;
-      margin: 0 auto;
-      border-radius: 18px;
-      overflow: hidden;
-      background: #0f172a;
-      border: 3px solid var(--primary);
-      box-shadow: 0 6px 18px rgba(15, 81, 50, 0.18);
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 100%; max-width: 300px; aspect-ratio: 1 / 1; margin: 0 auto;
+      border-radius: 18px; overflow: hidden; background: #0f172a;
+      border: 3px solid var(--primary); box-shadow: 0 6px 18px rgba(15, 81, 50, 0.18);
+      position: relative; display: flex; align-items: center; justify-content: center;
     }
-    .live-cam-frame video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transform: scaleX(-1); /* Efek cermin alami untuk kamera depan */
-      display: block;
-    }
+    .live-cam-frame video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: block; }
     .live-cam-status {
-      position: absolute;
-      bottom: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.72);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 4px 12px;
-      border-radius: 999px;
-      white-space: nowrap;
-      pointer-events: none;
+      position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.72); color: #fff; font-size: 11px; font-weight: 600;
+      padding: 4px 12px; border-radius: 999px; white-space: nowrap; pointer-events: none;
     }
 
-    /* CAMERA / PHOTO UPLOAD (KINERJA & FALLBACK) */
+    /* CAMERA / PHOTO UPLOAD */
     .cam-box {
       border: 2px dashed #cbd5e1; border-radius: 14px; padding: 16px; text-align: center;
       background: #f8fafc; cursor: pointer; position: relative; overflow: hidden;
@@ -168,9 +142,7 @@
       overflow: hidden; flex-shrink: 0;
     }
     .mini-avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .badge {
-      display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 700;
-    }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; }
     .bg-green { background: #dcfce7; color: #166534; }
     .bg-amber { background: #fef3c7; color: #92400e; }
     .bg-blue { background: #dbeafe; color: #1e40af; }
@@ -215,7 +187,7 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* AREA CETAK A4 (HANYA TAMPIL SAAT PRINT) */
+    /* AREA CETAK A4 */
     #printArea { display: none; }
     @media print {
       body { background: #fff; padding: 0; }
@@ -273,7 +245,6 @@
 
 <!-- 2. APLIKASI UTAMA -->
 <div id="appShell" class="hidden">
-  <!-- HEADER -->
   <header class="app-header">
     <div class="header-top">
       <div class="brand">
@@ -430,17 +401,26 @@
     <!-- TAB 5: PANEL ADMIN (KHUSUS ROLE ADMIN) -->
     <section id="tabAdmin" class="tab-pane">
       <div class="card">
-        <div class="card-title"><span>Panel Kontrol Admin Kalurahan</span></div>
+        <div class="card-title"><span>Rekap Bulanan Seluruh Pamong</span></div>
         <div class="form-group">
-          <label>Pilih Bulan Rekap Seluruh Pamong</label>
+          <label>Pilih Bulan Rekap</label>
           <div style="display:flex;gap:8px;">
             <input type="month" id="adminFilterBulan" />
             <button class="btn btn-primary btn-sm" onclick="muatRekapSemuaAdmin()">Tampilkan</button>
           </div>
         </div>
         <div id="adminRekapList">
-          <p style="font-size:12px;color:var(--muted);">Pilih bulan lalu klik Tampilkan untuk melihat ringkasan seluruh pamong.</p>
+          <p style="font-size:12px;color:var(--muted);">Pilih bulan lalu klik Tampilkan untuk melihat ringkasan & moderasi laporan.</p>
         </div>
+      </div>
+
+      <!-- MODERASI & HAPUS LAPORAN KINERJA/IZIN -->
+      <div id="cardModerasiAdmin" class="card hidden">
+        <div class="card-title">
+          <span>Moderasi Laporan Kinerja / Izin</span>
+          <span id="badgeJumlahLaporanAdmin" class="badge bg-amber">0</span>
+        </div>
+        <div id="adminDaftarLaporanList" style="max-height:360px;overflow-y:auto;"></div>
       </div>
 
       <div class="card">
@@ -496,13 +476,11 @@
     </div>
     <p id="modalGpsInfo" style="font-size:12px;color:var(--primary);margin-bottom:12px;font-weight:600;">Koordinat GPS siap.</p>
 
-    <!-- BINGKAI KOTAK 1:1 KAMERA LANGSUNG -->
     <div id="liveCamContainer" class="live-cam-frame">
       <video id="videoSelfie" autoplay playsinline muted></video>
       <div id="liveCamBadge" class="live-cam-status">Posisikan wajah di dalam kotak</div>
     </div>
 
-    <!-- FALLBACK JIKA BROWSER MEMBLOKIR KAMERA LANGSUNG -->
     <div id="fallbackCamContainer" class="cam-box hidden" onclick="document.getElementById('inputFotoPresensi').click()">
       <div id="camPlaceholderPres">
         <div style="font-size:28px;">🤳</div>
@@ -523,7 +501,9 @@
 <div id="printArea"></div>
 
 <script>
-  const API_URL = "https://script.google.com/macros/s/AKfycbwhgYRok7jsFzUhzO3Y6t9BWChVc7Wr5ZGgAGbhA8gdII797ix9Zj8tevGkkUYoAZuN/exec";
+  // URL Web App Apps Script (jika dibuka langsung dari script.google.com, otomatis pakai URL aktif)
+  const FALLBACK_API_URL = "https://script.google.com/macros/s/AKfycbwhgYRok7jsFzUhzO3Y6t9BWChVc7Wr5ZGgAGbhA8gdII797ix9Zj8tevGkkUYoAZuN/exec";
+  const API_URL = window.location.hostname.includes("script.google") ? window.location.href.split("?")[0] : FALLBACK_API_URL;
 
   let currentUser = null;
   let sysConfig = {};
@@ -535,7 +515,6 @@
   let activeCameraStream = null;
   let isLiveCameraReady = false;
 
-  // INISIALISASI SAAT HALAMAN DIBUKA
   window.addEventListener("DOMContentLoaded", () => {
     jalankanJam();
     ambilLokasiGPS();
@@ -592,7 +571,6 @@
     );
   }
 
-  // HELPER RENDER FOTO PROFIL DI KOTAK AVATAR HEADER
   function renderHeaderAvatar(fotoUrl) {
     const avatarBox = document.getElementById("hdrAvatarBox");
     if (fotoUrl && fotoUrl.trim() !== "") {
@@ -618,7 +596,7 @@
         });
       }
     } catch (e) {
-      alert("Gagal terhubung ke server. Pastikan API_URL sudah diisi dengan benar.");
+      alert("Gagal terhubung ke server. Pastikan API_URL sudah sesuai dengan URL Deploy Web App terbaru.");
     }
     hideLoader();
   }
@@ -723,6 +701,8 @@
               </div>
             </div>
           `).join("");
+        } else {
+          listEl.innerHTML = '<p style="font-size:12px;color:var(--muted);text-align:center;padding:12px 0;">Belum ada laporan kegiatan hari ini.</p>';
         }
       }
     } catch (e) {
@@ -738,7 +718,7 @@
     document.getElementById("nav-" + tabId).classList.add("active");
   }
 
-  // KOMPRESI FOTO OTOMATIS (UNTUK LAPORAN KINERJA & FALLBACK)
+  // KOMPRESI FOTO OTOMATIS
   function prosesGambar(input, target) {
     const file = input.files[0];
     if (!file) return;
@@ -797,7 +777,6 @@
       isLiveCameraReady = true;
       badge.innerText = "Posisikan wajah di dalam kotak";
     } catch (err) {
-      // Fallback ke upload kamera standar jika izin ditolak / browser lama
       liveBox.classList.add("hidden");
       fallbackBox.classList.remove("hidden");
       document.getElementById("previewFotoPresensi").style.display = "none";
@@ -815,7 +794,6 @@
     isLiveCameraReady = false;
   }
 
-  // JEPRET FRAME KOTAK 1:1 DARI LIVE VIDEO SAAT KLIK KIRIM
   function jepretFrameKotakSelfie() {
     const video = document.getElementById("videoSelfie");
     if (!video || !video.videoWidth || !video.videoHeight) return "";
@@ -827,12 +805,11 @@
     const sy = (vh - size) / 2;
 
     const canvas = document.createElement("canvas");
-    const targetSize = 640; // Resolusi tajam & ringan dikirim ke Drive
+    const targetSize = 640;
     canvas.width = targetSize;
     canvas.height = targetSize;
     const ctx = canvas.getContext("2d");
 
-    // Balik horizontal agar hasil foto sesuai tampilan preview selfie
     ctx.translate(targetSize, 0);
     ctx.scale(-1, 1);
     ctx.drawImage(video, sx, sy, size, size, 0, 0, targetSize, targetSize);
@@ -840,7 +817,6 @@
     return canvas.toDataURL("image/jpeg", 0.82);
   }
 
-  // PRESENSI MASUK / PULANG
   function bukaModalPresensi(tipe) {
     if (!currentCoords.lat) {
       ambilLokasiGPS();
@@ -860,12 +836,9 @@
   }
 
   async function kirimPresensi() {
-    // Jika live camera aktif, otomatis jepret wajah saat tombol diklik!
     if (isLiveCameraReady) {
       const hasilJepret = jepretFrameKotakSelfie();
-      if (hasilJepret) {
-        base64Presensi = hasilJepret;
-      }
+      if (hasilJepret) base64Presensi = hasilJepret;
     }
 
     if (!base64Presensi) {
@@ -900,7 +873,6 @@
     }
   }
 
-  // LAPOR KINERJA / DINAS LUAR / IZIN
   async function kirimLaporanKinerja() {
     const kategori = document.getElementById("kinKategori").value;
     const uraian = document.getElementById("kinUraian").value.trim();
@@ -975,7 +947,7 @@
 
         const feedHtml = json.data.feed_kinerja.length ? json.data.feed_kinerja.map(f => `
           <div class="list-item">
-            <img src="${f.foto_url}" class="thumb" />
+            <img src="${f.foto_url}" class="thumb" onerror="this.style.display='none'" />
             <div style="flex:1;">
               <div style="font-size:12px;font-weight:700;">${f.nama} <span style="font-weight:400;color:var(--muted);">(${f.jabatan})</span></div>
               <div style="font-size:12px;margin:3px 0;">${f.uraian}</div>
@@ -990,7 +962,7 @@
     hideLoader();
   }
 
-  // REKAP BULANAN & CETAK FOTO A4
+  // REKAP BULANAN & CETAK FOTO A4 (ANTI-BLANK IMAGE)
   async function muatRekapBulanan(targetId = null) {
     const idPamong = targetId || currentUser.id_pamong;
     const bulan = document.getElementById("filterBulanRekap").value;
@@ -1002,7 +974,7 @@
         currentRekapData = json.rekap;
         const r = json.rekap.ringkasan;
         document.getElementById("rkHadir").innerText = `${r.hadir} / ${r.target_hari} hari`;
-        document.getElementById("rkSkorPres").innerText = `Skor Presensi: ${r.skor_presensi}%`;
+        document.getElementById("rkSkorPres").innerText = `Skor Presensi: ${r.skor_presensi}%` + (r.izin_dinas_luar > 0 ? ` (+${r.izin_dinas_luar} DL/Izin)` : "");
         document.getElementById("rkFoto").innerText = `${r.capaian_foto} / ${r.target_foto} foto`;
         document.getElementById("rkSkorKin").innerText = `Skor Kinerja: ${r.skor_kinerja}%`;
         document.getElementById("rkNominal").innerText = "Rp " + Number(r.nominal_terima).toLocaleString("id-ID");
@@ -1013,12 +985,14 @@
     hideLoader();
   }
 
-  function cetakLaporanIndividu(dataOverride = null) {
+  async function cetakLaporanIndividu(dataOverride = null) {
     const d = dataOverride || currentRekapData;
     if (!d) return alert("Data rekap belum dimuat.");
     const cfg = d.config;
     const p = d.profil;
     const r = d.ringkasan;
+
+    showLoader("Menyiapkan dokumen & foto lampiran...");
 
     const rowsPresensi = d.presensi.length ? d.presensi.map((item, idx) => `
       <tr>
@@ -1029,7 +1003,7 @@
         <td style="text-align:center;">${item.jam_pulang || "-"}</td>
         <td>${item.status_pulang || "-"}</td>
       </tr>
-    `).join("") : '<tr><td colspan="6" style="text-align:center;">Tidak ada data presensi bulan ini.</td></tr>';
+    `).join("") : '<tr><td colspan="6" style="text-align:center;">Tidak ada data presensi kantor bulan ini.</td></tr>';
 
     const rowsKinerja = d.kinerja.length ? d.kinerja.map((item, idx) => `
       <tr>
@@ -1048,7 +1022,8 @@
       </div>
     `).join("");
 
-    document.getElementById("printArea").innerHTML = `
+    const printEl = document.getElementById("printArea");
+    printEl.innerHTML = `
       <div class="p-header">
         <h2>${cfg.NAMA_INSTANSI || "PEMERINTAH KALURAHAN GULUREJO"}</h2>
         <p>${cfg.KAPANEWON_KAB || "Kapanewon Lendah, Kabupaten Kulon Progo"}</p>
@@ -1079,7 +1054,7 @@
 
       <b>C. RINGKASAN PERHITUNGAN TUNJANGAN KINERJA</b>
       <table class="p-table">
-        <tr><td>Kehadiran (${r.hadir} dari ${r.target_hari} hari)</td><td style="text-align:right;">Skor: ${r.skor_presensi}%</td></tr>
+        <tr><td>Kehadiran (${r.hadir} dari ${r.target_hari} hari${r.izin_dinas_luar > 0 ? `, termasuk ${r.izin_dinas_luar} hari DL/Izin` : ""})</td><td style="text-align:right;">Skor: ${r.skor_presensi}%</td></tr>
         <tr><td>Capaian Dokumentasi Kinerja (${r.capaian_foto} dari ${r.target_foto} foto)</td><td style="text-align:right;">Skor: ${r.skor_kinerja}%</td></tr>
         <tr><th>TOTAL CAPAIAN KINERJA (${r.total_persen}%)</th><th style="text-align:right;">Rp ${Number(r.nominal_terima).toLocaleString("id-ID")}</th></tr>
       </table>
@@ -1102,10 +1077,20 @@
       ` : ""}
     `;
 
-    setTimeout(() => window.print(), 600);
+    // Tunggu seluruh foto lampiran selesai dimuat (maksimal 5 detik timeout agar tidak macet)
+    const imgs = Array.from(printEl.querySelectorAll("img"));
+    await Promise.all(imgs.map(img => new Promise(resolve => {
+      if (img.complete) return resolve();
+      img.onload = resolve;
+      img.onerror = resolve;
+      setTimeout(resolve, 5000);
+    })));
+
+    hideLoader();
+    window.print();
   }
 
-  // PANEL ADMIN
+  // PANEL ADMIN & MODERASI LAPORAN
   async function muatRekapSemuaAdmin() {
     const bulan = document.getElementById("adminFilterBulan").value;
     showLoader("Memuat rekap seluruh pamong...");
@@ -1126,8 +1111,66 @@
           </div>
         `).join("");
         document.getElementById("adminRekapList").innerHTML = html;
+
+        // Kumpulkan semua laporan kinerja/izin bulan terpilih untuk moderasi admin
+        const semuaLaporan = [];
+        json.data.forEach(item => {
+          (item.kinerja || []).forEach(k => {
+            semuaLaporan.push({
+              ...k,
+              nama_pamong: item.profil.nama
+            });
+          });
+        });
+        semuaLaporan.sort((a, b) => (b.tanggal + b.waktu).localeCompare(a.tanggal + a.waktu));
+
+        const cardMod = document.getElementById("cardModerasiAdmin");
+        const listMod = document.getElementById("adminDaftarLaporanList");
+        document.getElementById("badgeJumlahLaporanAdmin").innerText = semuaLaporan.length;
+        cardMod.classList.remove("hidden");
+
+        if (semuaLaporan.length === 0) {
+          listMod.innerHTML = '<p style="font-size:12px;color:var(--muted);text-align:center;">Tidak ada laporan kinerja/izin pada bulan ini.</p>';
+        } else {
+          listMod.innerHTML = semuaLaporan.map(lap => `
+            <div class="list-item" style="align-items:center;">
+              <img src="${lap.foto_url}" class="thumb" onerror="this.style.display='none'" />
+              <div style="flex:1;">
+                <div style="font-size:12px;font-weight:700;">${lap.nama_pamong}</div>
+                <div style="font-size:11px;color:var(--muted);">${lap.tanggal} ${lap.waktu} • <span class="badge bg-blue">${lap.kategori}</span></div>
+                <div style="font-size:12px;margin-top:3px;">${lap.uraian}</div>
+              </div>
+              <button class="btn-danger-sm" onclick="hapusLaporanAdmin('${lap.id_laporan}')">Hapus</button>
+            </div>
+          `).join("");
+        }
       }
-    } catch (e) {}
+    } catch (e) {
+      alert("Gagal memuat data admin.");
+    }
+    hideLoader();
+  }
+
+  async function hapusLaporanAdmin(idLaporan) {
+    if (!confirm("Yakin ingin menghapus laporan ini secara permanen? Foto bukti di Google Drive juga akan dipindahkan ke Sampah.")) return;
+    showLoader("Menghapus laporan...");
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "admin_hapus_kinerja",
+          admin_id: currentUser.id_pamong,
+          id_laporan: idLaporan
+        })
+      });
+      const json = await res.json();
+      alert(json.message);
+      if (json.status === "success") {
+        muatRekapSemuaAdmin();
+      }
+    } catch (e) {
+      alert("Gagal menghapus laporan.");
+    }
     hideLoader();
   }
 
@@ -1141,7 +1184,11 @@
     try {
       const res = await fetch(API_URL, {
         method: "POST",
-        body: JSON.stringify({ action: "admin_update_config", updates })
+        body: JSON.stringify({
+          action: "admin_update_config",
+          admin_id: currentUser.id_pamong,
+          updates
+        })
       });
       const json = await res.json();
       alert(json.message);
