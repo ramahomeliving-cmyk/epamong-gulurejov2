@@ -660,7 +660,18 @@
     }, 1000);
   }
 
-  // FORMAT PERIODE BULAN (CONTOH: "2026-12" -> "Desember 2026")
+  // FORMAT TANGGAL INDONESIA: "2026-12-06" -> "06-12-2026"
+  function formatTanggalIndo(tglStr) {
+    if (!tglStr) return "-";
+    const clean = String(tglStr).trim();
+    const parts = clean.split("-");
+    if (parts.length === 3 && parts[0].length === 4) {
+      return `${parts[2]}-${parts[1]}-${parts[0]}`;
+    }
+    return clean;
+  }
+
+  // FORMAT PERIODE BULAN: "2026-12" -> "Desember 2026"
   function formatBulanIndonesia(ymStr) {
     if (!ymStr || !ymStr.includes("-")) return ymStr || "-";
     const namaBulan = [
@@ -877,7 +888,7 @@
       }
 
       if (dashJson.status === "success") {
-        document.getElementById("badgeTanggal").innerText = dashJson.today;
+        document.getElementById("badgeTanggal").innerText = formatTanggalIndo(dashJson.today);
         const p = dashJson.presensiHariIni;
         if (p && p.jam_masuk) {
           document.getElementById("valJamMasuk").innerText = p.jam_masuk;
@@ -1337,7 +1348,7 @@
     return Array.from(mapTanggal.values()).sort((a, b) => a.tanggal.localeCompare(b.tanggal));
   }
 
-  // CETAK PDF A4 (TERPUSAT DI PANEL ADMIN - 3 TANDA TANGAN + BULAN INDONESIA)
+  // CETAK PDF A4 (TERPUSAT DI PANEL ADMIN - FORMAT TANGGAL DD-MM-YYYY)
   async function cetakLaporanAdmin(d) {
     if (!d) return alert("Data rekap belum dimuat.");
     const cfg = d.config;
@@ -1351,7 +1362,7 @@
     const rowsPresensi = gabunganPresensi.length ? gabunganPresensi.map((item, idx) => `
       <tr>
         <td style="text-align:center;">${idx + 1}</td>
-        <td style="text-align:center;">${item.tanggal}</td>
+        <td style="text-align:center;">${formatTanggalIndo(item.tanggal)}</td>
         <td style="text-align:center;">${item.jam_masuk || "-"}</td>
         <td>${item.status_masuk || "-"}</td>
         <td style="text-align:center;">${item.jam_pulang || "-"}</td>
@@ -1362,7 +1373,7 @@
     const rowsKinerja = d.kinerja.length ? d.kinerja.map((item, idx) => `
       <tr>
         <td style="text-align:center;">${idx + 1}</td>
-        <td style="text-align:center;">${item.tanggal} ${item.waktu}</td>
+        <td style="text-align:center;">${formatTanggalIndo(item.tanggal)} ${item.waktu}</td>
         <td style="text-align:center;">${item.kategori.replace("_", " ")}</td>
         <td>${item.uraian}</td>
         <td style="text-align:center;">${item.status}</td>
@@ -1372,7 +1383,7 @@
     const fotoCards = d.kinerja.filter(k => k.foto_url).map((k, idx) => `
       <div class="photo-card">
         <img src="${k.foto_url}" />
-        <p><b>${idx + 1}. [${k.kategori.replace("_", " ")}] ${k.tanggal}</b><br/>${k.uraian}</p>
+        <p><b>${idx + 1}. [${k.kategori.replace("_", " ")}] ${formatTanggalIndo(k.tanggal)}</b><br/>${k.uraian}</p>
       </div>
     `).join("");
 
@@ -1506,7 +1517,7 @@
               <img src="${lap.foto_url}" class="thumb" onerror="this.style.display='none'" />
               <div style="flex:1;">
                 <div style="font-size:12px;font-weight:700;">${lap.nama_pamong}</div>
-                <div style="font-size:11px;color:var(--muted);">${lap.tanggal} ${lap.waktu} • <span class="badge bg-blue">${lap.kategori}</span></div>
+                <div style="font-size:11px;color:var(--muted);">${formatTanggalIndo(lap.tanggal)} ${lap.waktu} • <span class="badge bg-blue">${lap.kategori}</span></div>
                 <div style="font-size:12px;margin-top:3px;">${lap.uraian}</div>
               </div>
               <button class="btn-danger-sm" onclick="hapusLaporanAdmin('${lap.id_laporan}')">Hapus</button>
