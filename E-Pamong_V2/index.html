@@ -101,6 +101,19 @@
     .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 9px; width: auto; }
     .btn-danger-sm { background: #fee2e2; color: #b91c1c; border: none; padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
 
+    /* KOTAK PERINGATAN MERAH DI LUAR RADIUS */
+    .alert-radius-box {
+      background: #3b1818;
+      border: 1px solid #7f1d1d;
+      color: #fca5a5;
+      padding: 13px 15px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
     /* STATUS GRID */
     .status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
     .stat-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
@@ -260,7 +273,7 @@
       <span id="liveClock" style="font-weight:700;">--:--:-- WIB</span>
       <span class="gps-pill" onclick="ambilLokasiGPS()">
         <span id="gpsDot" class="dot"></span>
-        <span id="gpsText">Mencari GPS...</span>
+        <span id="gpsText">Menghitung jarak...</span>
       </span>
     </div>
   </header>
@@ -474,7 +487,10 @@
       <h3 id="modalPresensiTitle" style="font-size:16px;font-weight:800;">Presensi Masuk Kantor</h3>
       <button onclick="tutupModalPresensi()" style="border:none;background:#f1f5f9;padding:6px 10px;border-radius:8px;font-weight:700;">✕</button>
     </div>
-    <p id="modalGpsInfo" style="font-size:12px;color:var(--primary);margin-bottom:12px;font-weight:600;">Koordinat GPS siap.</p>
+    <p id="modalGpsInfo" style="font-size:12px;color:var(--primary);margin-bottom:12px;font-weight:700;">Menghitung jarak dari Kalurahan...</p>
+
+    <!-- KOTAK PERINGATAN MERAH JIKA DI LUAR RADIUS -->
+    <div id="modalRadiusAlert" class="alert-radius-box hidden"></div>
 
     <div id="liveCamContainer" class="live-cam-frame">
       <video id="videoSelfie" autoplay playsinline muted></video>
@@ -492,7 +508,7 @@
     <input type="file" id="inputFotoPresensi" accept="image/*" capture="user" class="hidden" onchange="prosesGambar(this, 'PRESENSI')" />
 
     <div style="margin-top:14px;">
-      <button class="btn btn-primary" onclick="kirimPresensi()">📸 Kirim Presensi Sekarang</button>
+      <button id="btnSubmitPresensi" class="btn btn-primary" onclick="kirimPresensi()">📸 Kirim Presensi Sekarang</button>
     </div>
   </div>
 </div>
@@ -501,7 +517,6 @@
 <div id="printArea"></div>
 
 <script>
-  // URL Web App Apps Script (jika dibuka langsung dari script.google.com, otomatis pakai URL aktif)
   const FALLBACK_API_URL = "https://script.google.com/macros/s/AKfycbwhgYRok7jsFzUhzO3Y6t9BWChVc7Wr5ZGgAGbhA8gdII797ix9Zj8tevGkkUYoAZuN/exec";
   const API_URL = window.location.hostname.includes("script.google") ? window.location.href.split("?")[0] : FALLBACK_API_URL;
 
@@ -547,6 +562,51 @@
     }, 1000);
   }
 
+  // HITUNG JARAK HAVERSINE (METER) DI BROWSER
+  function hitungJarakClient(lat1, lon1, lat2, lon2) {
+    const R = 6371e3;
+    const p1 = lat1 * Math.PI / 180;
+    const p2 = lat2 * Math.PI / 180;
+    const dp = (lat2 - lat1) * Math.PI / 180;
+    const dl = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dp / 2) * Math.sin(dp / 2) +
+              Math.cos(p1) * Math.cos(p2) *
+              Math.sin(dl / 2) * Math.sin(dl / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+  }
+
+  function getJarakKeKantorMeter() {
+    if (!currentCoords.lat || !currentCoords.lng) return null;
+    const latKantor = parseFloat(sysConfig.LAT_KANTOR);
+    const lngKantor = parseFloat(sysConfig.LNG_KANTOR);
+    if (isNaN(latKantor) || isNaN(lngKantor)) return null;
+    return Math.round(hitungJarakClient(
+      parseFloat(currentCoords.lat),
+      parseFloat(currentCoords.lng),
+      latKantor,
+      lngKantor
+    ));
+  }
+
+  // TAMPILKAN JARAK DARI KANTOR DI POJOK KANAN HEADER
+  function updateStatusJarakHeader() {
+    const dot = document.getElementById("gpsDot");
+    const txt = document.getElementById("gpsText");
+    if (!currentCoords.lat || !currentCoords.lng) return;
+
+    const jarak = getJarakKeKantorMeter();
+    const radiusMaks = parseFloat(sysConfig.RADIUS_MAKS_METER || 150);
+
+    if (jarak !== null) {
+      txt.innerText = `Jarak Kantor: ${jarak.toLocaleString("id-ID")}m`;
+      dot.className = jarak <= radiusMaks ? "dot ok" : "dot err";
+    } else {
+      txt.innerText = "GPS Terkunci";
+      dot.className = "dot ok";
+    }
+  }
+
   function ambilLokasiGPS() {
     const dot = document.getElementById("gpsDot");
     const txt = document.getElementById("gpsText");
@@ -555,13 +615,12 @@
       txt.innerText = "GPS tidak didukung";
       return;
     }
-    txt.innerText = "Mencari GPS...";
+    txt.innerText = "Menghitung jarak...";
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         currentCoords.lat = pos.coords.latitude.toFixed(6);
         currentCoords.lng = pos.coords.longitude.toFixed(6);
-        dot.className = "dot ok";
-        txt.innerText = `GPS Akurat (±${Math.round(pos.coords.accuracy)}m)`;
+        updateStatusJarakHeader();
       },
       () => {
         dot.className = "dot err";
@@ -589,6 +648,7 @@
       const json = await res.json();
       if (json.status === "success") {
         sysConfig = json.config;
+        updateStatusJarakHeader();
         const sel = document.getElementById("loginSelectPamong");
         sel.innerHTML = '<option value="">-- Pilih Nama Anda --</option>';
         json.pamong.forEach(p => {
@@ -659,6 +719,7 @@
 
       if (initJson.status === "success") {
         sysConfig = initJson.config;
+        updateStatusJarakHeader();
         document.getElementById("cfgJamMasuk").value = sysConfig.JAM_MASUK_MAKS || "07:30";
         document.getElementById("cfgJamPulang").value = sysConfig.JAM_PULANG_MIN || "15:30";
         document.getElementById("cfgRadius").value = sysConfig.RADIUS_MAKS_METER || "150";
@@ -817,6 +878,7 @@
     return canvas.toDataURL("image/jpeg", 0.82);
   }
 
+  // MODAL PRESENSI + CEK RADIUS & TAMPILKAN JARAK LOKASI SAAT INI
   function bukaModalPresensi(tipe) {
     if (!currentCoords.lat) {
       ambilLokasiGPS();
@@ -824,8 +886,38 @@
     }
     tipePresensiAktif = tipe;
     base64Presensi = "";
+
+    const jarak = getJarakKeKantorMeter();
+    const radiusMaks = parseFloat(sysConfig.RADIUS_MAKS_METER || 150);
+    const infoEl = document.getElementById("modalGpsInfo");
+    const alertEl = document.getElementById("modalRadiusAlert");
+    const btnKirim = document.getElementById("btnSubmitPresensi");
+
     document.getElementById("modalPresensiTitle").innerText = tipe === "MASUK" ? "Presensi Masuk Kantor" : "Presensi Pulang Kerja";
-    document.getElementById("modalGpsInfo").innerText = `Lokasi Terkunci: ${currentCoords.lat}, ${currentCoords.lng}`;
+
+    if (jarak !== null) {
+      infoEl.innerText = `Jarak lokasi saat ini: ${jarak.toLocaleString("id-ID")} meter dari Kalurahan`;
+      if (jarak > radiusMaks) {
+        infoEl.style.color = "var(--danger)";
+        alertEl.innerText = `Gagal presensi karena Anda berada di luar jangkauan area kantor kalurahan. Jarak Anda saat ini: ${jarak} meter. Batas radius yang diizinkan: ${radiusMaks} meter.`;
+        alertEl.classList.remove("hidden");
+        btnKirim.disabled = true;
+        btnKirim.style.opacity = "0.45";
+        btnKirim.style.cursor = "not-allowed";
+      } else {
+        infoEl.style.color = "var(--primary)";
+        alertEl.classList.add("hidden");
+        btnKirim.disabled = false;
+        btnKirim.style.opacity = "1";
+        btnKirim.style.cursor = "pointer";
+      }
+    } else {
+      infoEl.innerText = "Jarak lokasi saat ini: menghitung...";
+      alertEl.classList.add("hidden");
+      btnKirim.disabled = false;
+      btnKirim.style.opacity = "1";
+    }
+
     document.getElementById("modalPresensi").classList.remove("hidden");
     nyalakanKameraSelfie();
   }
@@ -836,6 +928,12 @@
   }
 
   async function kirimPresensi() {
+    const jarak = getJarakKeKantorMeter();
+    const radiusMaks = parseFloat(sysConfig.RADIUS_MAKS_METER || 150);
+    if (jarak !== null && jarak > radiusMaks) {
+      return;
+    }
+
     if (isLiveCameraReady) {
       const hasilJepret = jepretFrameKotakSelfie();
       if (hasilJepret) base64Presensi = hasilJepret;
@@ -862,10 +960,14 @@
       });
       const json = await res.json();
       hideLoader();
-      alert(json.message);
       if (json.status === "success") {
+        alert(json.message);
         tutupModalPresensi();
         tampilkanDashboard();
+      } else {
+        const alertEl = document.getElementById("modalRadiusAlert");
+        alertEl.innerText = json.message;
+        alertEl.classList.remove("hidden");
       }
     } catch (e) {
       hideLoader();
@@ -962,7 +1064,7 @@
     hideLoader();
   }
 
-  // REKAP BULANAN & CETAK FOTO A4 (ANTI-BLANK IMAGE)
+  // REKAP BULANAN & CETAK FOTO A4
   async function muatRekapBulanan(targetId = null) {
     const idPamong = targetId || currentUser.id_pamong;
     const bulan = document.getElementById("filterBulanRekap").value;
@@ -1077,7 +1179,6 @@
       ` : ""}
     `;
 
-    // Tunggu seluruh foto lampiran selesai dimuat (maksimal 5 detik timeout agar tidak macet)
     const imgs = Array.from(printEl.querySelectorAll("img"));
     await Promise.all(imgs.map(img => new Promise(resolve => {
       if (img.complete) return resolve();
@@ -1112,7 +1213,6 @@
         `).join("");
         document.getElementById("adminRekapList").innerHTML = html;
 
-        // Kumpulkan semua laporan kinerja/izin bulan terpilih untuk moderasi admin
         const semuaLaporan = [];
         json.data.forEach(item => {
           (item.kinerja || []).forEach(k => {
