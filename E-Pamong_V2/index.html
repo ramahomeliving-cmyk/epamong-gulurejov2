@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>E-Pamong Kalurahan Gulurejo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0f5132;
+      --primary-light: #198754;
+      --primary-soft: #e8f5ee;
+      --accent: #d97706;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --blue: #1d4ed8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 84px; -webkit-tap-highlight-color: transparent; }
+
+    /* HEADER RESMI */
+    .app-header {
+      background: linear-gradient(135deg, #0b3d26 0%, #146c43 100%);
+      color: #fff;
+      padding: 16px 18px 22px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      box-shadow: 0 4px 16px rgba(15, 81, 50, 0.2);
+      position: sticky; top: 0; z-index: 40;
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px;
+    }
+    .brand-title h1 { font-size: 15px; font-weight: 800; letter-spacing: 0.3px; }
+    .brand-title p { font-size: 11px; opacity: 0.85; }
+    .btn-logout {
+      background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25);
+      color: #fff; padding: 6px 11px; border-radius: 10px; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .header-meta {
+      margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.15);
+      display: flex; justify-content: space-between; align-items: center; font-size: 12px;
+    }
+    .gps-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(0,0,0,0.25); padding: 4px 10px; border-radius: 999px; font-size: 11px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #facc15; }
+    .dot.ok { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
+    .dot.err { background: #f87171; }
+
+    /* CONTAINER & CARDS */
+    .container { max-width: 540px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--card); border-radius: 18px; padding: 16px;
+      border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      margin-bottom: 14px;
+    }
+    .card-title { font-size: 14px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+
+    /* LOGIN SCREEN */
+    .login-wrap { max-width: 420px; margin: 28px auto; padding: 16px; }
+    .login-card { background: #fff; border-radius: 22px; padding: 24px 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.06); border: 1px solid var(--border); }
+    .login-logo {
+      width: 56px; height: 56px; border-radius: 16px; background: var(--primary-soft); color: var(--primary);
+      display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; margin: 0 auto 12px;
+    }
+
+    /* FORMS */
+    .form-group { margin-bottom: 13px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 6px; }
+    select, input, textarea {
+      width: 100%; padding: 12px 13px; border-radius: 12px; border: 1.5px solid var(--border);
+      font-size: 14px; background: #fff; color: var(--text); outline: none; transition: 0.2s;
+    }
+    select:focus, input:focus, textarea:focus { border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(25,135,84,0.12); }
+
+    /* BUTTONS */
+    .btn {
+      width: 100%; padding: 13px 16px; border-radius: 13px; border: none; font-size: 14px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-warning { background: #d97706; color: #fff; }
+    .btn-blue { background: #1d4ed8; color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 9px; width: auto; }
+    .btn-danger-sm { background: #fee2e2; color: #b91c1c; border: none; padding: 5px 9px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
+
+    /* STATUS GRID */
+    .status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .stat-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .stat-label { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 17px; font-weight: 800; margin-top: 4px; color: var(--text); }
+    .stat-sub { font-size: 11px; margin-top: 3px; font-weight: 600; }
+
+    /* CAMERA / PHOTO UPLOAD */
+    .cam-box {
+      border: 2px dashed #cbd5e1; border-radius: 14px; padding: 16px; text-align: center;
+      background: #f8fafc; cursor: pointer; position: relative; overflow: hidden;
+    }
+    .cam-preview { width: 100%; max-height: 240px; object-fit: cover; border-radius: 12px; display: none; margin-top: 8px; }
+
+    /* LIST ITEMS */
+    .list-item {
+      display: flex; gap: 12px; align-items: flex-start; padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .list-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .thumb { width: 54px; height: 54px; border-radius: 11px; object-fit: cover; background: #e2e8f0; flex-shrink: 0; }
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 700;
+    }
+    .bg-green { background: #dcfce7; color: #166534; }
+    .bg-amber { background: #fef3c7; color: #92400e; }
+    .bg-blue { background: #dbeafe; color: #1e40af; }
+    .bg-red { background: #fee2e2; color: #991b1b; }
+    .bg-gray { background: #f1f5f9; color: #475569; }
+
+    /* BOTTOM NAVIGATION */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+      border-top: 1px solid var(--border); display: flex; justify-content: space-around;
+      padding: 8px 4px 10px; z-index: 50; box-shadow: 0 -4px 12px rgba(0,0,0,0.04);
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; flex: 1;
+    }
+    .nav-btn svg { width: 21px; height: 21px; }
+    .nav-btn.active { color: var(--primary); font-weight: 800; }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .hidden { display: none !important; }
+
+    /* MODAL & TOAST */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 60;
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .modal-sheet {
+      background: #fff; width: 100%; max-width: 540px; border-top-left-radius: 24px; border-top-right-radius: 24px;
+      padding: 20px; max-height: 90vh; overflow-y: auto; animation: slideUp 0.2s ease-out;
+    }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+    .loader-overlay {
+      position: fixed; inset: 0; background: rgba(255,255,255,0.85); z-index: 90;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    }
+    .spinner {
+      width: 38px; height: 38px; border: 4px solid #cbd5e1; border-top-color: var(--primary);
+      border-radius: 50%; animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* AREA CETAK A4 (HANYA TAMPIL SAAT PRINT) */
+    #printArea { display: none; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      #appShell, #loginScreen, .modal-backdrop, .loader-overlay { display: none !important; }
+      #printArea { display: block !important; color: #000; font-family: 'Times New Roman', serif; font-size: 11pt; }
+      .p-header { text-align: center; border-bottom: 3px double #000; padding-bottom: 8px; margin-bottom: 12px; }
+      .p-header h2 { font-size: 13pt; margin: 0; text-transform: uppercase; }
+      .p-header h3 { font-size: 14pt; margin: 2px 0; text-transform: uppercase; }
+      .p-header p { font-size: 10pt; margin: 0; }
+      .p-table { width: 100%; border-collapse: collapse; margin: 8px 0 14px; font-size: 9.5pt; }
+      .p-table th, .p-table td { border: 1px solid #000; padding: 5px 6px; text-align: left; }
+      .p-table th { background: #e2e8f0 !important; -webkit-print-color-adjust: exact; text-align: center; }
+      .p-ttd { width: 100%; margin-top: 22px; text-align: center; font-size: 10.5pt; }
+      .p-ttd td { width: 50%; vertical-align: top; }
+      .page-break { page-break-before: always; }
+      .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+      .photo-card { border: 1px solid #999; padding: 6px; text-align: center; break-inside: avoid; }
+      .photo-card img { width: 100%; height: 150px; object-fit: cover; display: block; margin-bottom: 5px; }
+      .photo-card p { font-size: 8.5pt; line-height: 1.25; }
+    }
+
+    /* Sembunyikan paksa badge Powered by Netlify */
+    a[href*="netlify.com"],
+    div[style*="z-index: 2147483647"],
+    iframe[src*="netlify"] {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+  </style>
+</head>
+<body>
+
+<!-- LOADING OVERLAY -->
+<div id="loader" class="loader-overlay hidden">
+  <div class="spinner"></div>
+  <div id="loaderText" style="font-size:13px;font-weight:700;color:#0f5132;">Memuat sistem...</div>
+</div>
+
+<!-- 1. LAYAR LOGIN SEKALI JALAN -->
+<div id="loginScreen" class="login-wrap hidden">
+  <div class="login-card">
+    <div class="login-logo">EG</div>
+    <h2 style="text-align:center;font-size:18px;font-weight:800;">E-PAMONG GULUREJO</h2>
+    <p style="text-align:center;font-size:12px;color:var(--muted);margin-bottom:20px;">
+      Sistem Presensi & Kinerja Digital Kalurahan Gulurejo
+    </p>
+    <div class="form-group">
+      <label>Pilih Nama Pamong / Akun</label>
+      <select id="loginSelectPamong">
+        <option value="">-- Memuat daftar pamong... --</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>PIN Keamanan (4 Digit)</label>
+      <input type="password" id="loginPin" inputmode="numeric" maxlength="6" placeholder="Masukkan PIN Anda" />
+    </div>
+    <button class="btn btn-primary" onclick="prosesLogin()">Masuk ke Aplikasi</button>
+    <p style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px;">
+      Perangkat akan mengingat akun Anda secara otomatis setelah masuk.
+    </p>
+  </div>
+</div>
+
+<!-- 2. APLIKASI UTAMA -->
+<div id="appShell" class="hidden">
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-badge">EG</div>
+        <div class="brand-title">
+          <h1 id="hdrNamaUser">NAMA PAMONG</h1>
+          <p id="hdrJabatanUser">Jabatan • Wilayah</p>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="logoutAkun()">Ganti Akun</button>
+    </div>
+    <div class="header-meta">
+      <span id="liveClock" style="font-weight:700;">--:--:-- WIB</span>
+      <span class="gps-pill" onclick="ambilLokasiGPS()">
+        <span id="gpsDot" class="dot"></span>
+        <span id="gpsText">Mencari GPS...</span>
+      </span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: BERANDA (PRESENSI) -->
+    <section id="tabBeranda" class="tab-pane active">
+      <div class="card">
+        <div class="card-title">
+          <span>Status Kehadiran Hari Ini</span>
+          <span id="badgeTanggal" class="badge bg-green">-</span>
+        </div>
+
+        <div class="status-grid">
+          <div class="stat-box">
+            <div class="stat-label">PRESENSI MASUK</div>
+            <div class="stat-val" id="valJamMasuk">--:--</div>
+            <div class="stat-sub" id="valStatMasuk" style="color:var(--muted);">Belum presensi</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">PRESENSI PULANG</div>
+            <div class="stat-val" id="valJamPulang">--:--</div>
+            <div class="stat-sub" id="valStatPulang" style="color:var(--muted);">Belum presensi</div>
+          </div>
+        </div>
+
+        <div id="boxTombolPresensi" style="display:grid;gap:10px;">
+          <button id="btnPresensiMasuk" class="btn btn-success" onclick="bukaModalPresensi('MASUK')">
+            📸 PRESENSI MASUK SEKARANG
+          </button>
+          <button id="btnPresensiPulang" class="btn btn-warning" onclick="bukaModalPresensi('PULANG')">
+            🏠 PRESENSI PULANG SEKARANG
+          </button>
+        </div>
+        <div id="infoAdminOnly" class="hidden" style="background:#f8fafc;padding:12px;border-radius:12px;font-size:12px;color:var(--muted);text-align:center;">
+          Akun <b>Admin Sistem</b> tidak diwajibkan presensi harian. Gunakan tab <b>Admin</b> di bawah untuk mengelola rekap & pengaturan.
+        </div>
+      </div>
+
+      <!-- AKTIVITAS HARI INI -->
+      <div class="card">
+        <div class="card-title">
+          <span>Laporan Kegiatan Anda Hari Ini</span>
+          <button class="btn btn-primary btn-sm" onclick="pindahTab('tabKinerja')">+ Tambah</button>
+        </div>
+        <div id="listKinerjaHariIni">
+          <p style="font-size:12px;color:var(--muted);text-align:center;padding:12px 0;">Belum ada laporan kegiatan hari ini.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LAPOR KINERJA / DINAS LUAR / IZIN -->
+    <section id="tabKinerja" class="tab-pane">
+      <div class="card">
+        <div class="card-title"><span>Kirim Laporan Kinerja / Dinas Luar / Izin</span></div>
+        <div class="form-group">
+          <label>Jenis Laporan</label>
+          <select id="kinKategori">
+            <option value="KINERJA">📌 Kinerja Harian / Pelayanan Lapangan</option>
+            <option value="DINAS_LUAR">🚗 Dinas Luar / Rapat Koordinasi</option>
+            <option value="IZIN">📝 Izin Tidak Masuk Kerja</option>
+            <option value="SAKIT">🏥 Sakit (Lampirkan Surat/Keterangan)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Uraian Kegiatan / Keterangan</label>
+          <textarea id="kinUraian" rows="3" placeholder="Contoh: Pendampingan penyaluran BLT DD di Padukuhan Kragilan..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Foto Dokumentasi / Bukti</label>
+          <div class="cam-box" onclick="document.getElementById('inputFotoKinerja').click()">
+            <div id="camPlaceholderKin">
+              <div style="font-size:24px;">📷</div>
+              <div style="font-size:13px;font-weight:700;margin-top:4px;">Tap untuk Ambil Foto / Pilih Galeri</div>
+              <div style="font-size:11px;color:var(--muted);">Otomatis dikompres agar cepat terkirim</div>
+            </div>
+            <img id="previewFotoKinerja" class="cam-preview" />
+          </div>
+          <input type="file" id="inputFotoKinerja" accept="image/*" capture="environment" class="hidden" onchange="prosesGambar(this, 'KINERJA')" />
+        </div>
+        <button class="btn btn-primary" onclick="kirimLaporanKinerja()">Kirim Laporan Sekarang</button>
+      </div>
+    </section>
+
+    <!-- TAB 3: PANTAUAN TIM REAL-TIME -->
+    <section id="tabPantauan" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>Kehadiran Pamong Hari Ini</span>
+          <button class="btn btn-outline btn-sm" onclick="muatPantauanTim()">Segarkan</button>
+        </div>
+        <div id="listPantauanHadir">
+          <p style="font-size:12px;color:var(--muted);text-align:center;">Memuat data...</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Linimasa Kinerja Lapangan Hari Ini</span></div>
+        <div id="listFeedPublik">
+          <p style="font-size:12px;color:var(--muted);text-align:center;">Memuat aktivitas...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: REKAP & CETAK A4 -->
+    <section id="tabRekap" class="tab-pane">
+      <div class="card">
+        <div class="card-title"><span>Rekap Bulanan & Cetak Laporan</span></div>
+        <div class="form-group">
+          <label>Pilih Bulan Laporan</label>
+          <input type="month" id="filterBulanRekap" onchange="muatRekapBulanan()" />
+        </div>
+        <div id="ringkasanRekapBox" class="hidden">
+          <div class="status-grid">
+            <div class="stat-box">
+              <div class="stat-label">KEHADIRAN</div>
+              <div class="stat-val" id="rkHadir">0 / 20</div>
+              <div class="stat-sub" id="rkSkorPres" style="color:var(--primary);">Skor: 0%</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">FOTO KINERJA</div>
+              <div class="stat-val" id="rkFoto">0 / 30</div>
+              <div class="stat-sub" id="rkSkorKin" style="color:var(--blue);">Skor: 0%</div>
+            </div>
+          </div>
+          <div class="stat-box" style="margin-bottom:14px;background:var(--primary-soft);border-color:#bbf7d0;">
+            <div class="stat-label" style="color:#166534;">ESTIMASI CAPAIAN TUNJANGAN KINERJA</div>
+            <div class="stat-val" id="rkNominal" style="color:#14532d;font-size:20px;">Rp 0</div>
+            <div class="stat-sub" id="rkTotalPersen" style="color:#166534;">Total Skor: 0%</div>
+          </div>
+          <button class="btn btn-blue" onclick="cetakLaporanIndividu()">
+            🖨️ Cetak Rekap & Lampiran Foto (PDF A4)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: PANEL ADMIN (KHUSUS ROLE ADMIN) -->
+    <section id="tabAdmin" class="tab-pane">
+      <div class="card">
+        <div class="card-title"><span>Panel Kontrol Admin Kalurahan</span></div>
+        <div class="form-group">
+          <label>Pilih Bulan Rekap Seluruh Pamong</label>
+          <div style="display:flex;gap:8px;">
+            <input type="month" id="adminFilterBulan" />
+            <button class="btn btn-primary btn-sm" onclick="muatRekapSemuaAdmin()">Tampilkan</button>
+          </div>
+        </div>
+        <div id="adminRekapList">
+          <p style="font-size:12px;color:var(--muted);">Pilih bulan lalu klik Tampilkan untuk melihat ringkasan seluruh pamong.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Pengaturan Jam & Radius Kantor</span></div>
+        <div class="form-group">
+          <label>Jam Masuk Maksimal (Tepat Waktu)</label>
+          <input type="time" id="cfgJamMasuk" />
+        </div>
+        <div class="form-group">
+          <label>Jam Pulang Minimal</label>
+          <input type="time" id="cfgJamPulang" />
+        </div>
+        <div class="form-group">
+          <label>Radius Toleransi Kantor (Meter)</label>
+          <input type="number" id="cfgRadius" />
+        </div>
+        <button class="btn btn-success" onclick="simpanPengaturanAdmin()">Simpan Perubahan Pengaturan</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-tabBeranda" onclick="pindahTab('tabBeranda')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      <span>Beranda</span>
+    </button>
+    <button class="nav-btn" id="nav-tabKinerja" onclick="pindahTab('tabKinerja')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
+      <span>Lapor</span>
+    </button>
+    <button class="nav-btn" id="nav-tabPantauan" onclick="pindahTab('tabPantauan');muatPantauanTim();">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      <span>Tim</span>
+    </button>
+    <button class="nav-btn" id="nav-tabRekap" onclick="pindahTab('tabRekap');muatRekapBulanan();">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      <span>Rekap</span>
+    </button>
+    <button class="nav-btn hidden" id="nav-tabAdmin" onclick="pindahTab('tabAdmin')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      <span>Admin</span>
+    </button>
+  </nav>
+</div>
+
+<!-- MODAL SELFIE PRESENSI -->
+<div id="modalPresensi" class="modal-backdrop hidden">
+  <div class="modal-sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 id="modalPresensiTitle" style="font-size:16px;font-weight:800;">Presensi Masuk</h3>
+      <button onclick="tutupModalPresensi()" style="border:none;background:#f1f5f9;padding:6px 10px;border-radius:8px;font-weight:700;">✕</button>
+    </div>
+    <p id="modalGpsInfo" style="font-size:12px;color:var(--primary);margin-bottom:12px;font-weight:600;">Koordinat GPS siap.</p>
+    <div class="cam-box" onclick="document.getElementById('inputFotoPresensi').click()">
+      <div id="camPlaceholderPres">
+        <div style="font-size:28px;">🤳</div>
+        <div style="font-size:13px;font-weight:700;margin-top:4px;">Ambil Foto Selfie Kehadiran</div>
+        <div style="font-size:11px;color:var(--muted);">Pastikan wajah terlihat jelas</div>
+      </div>
+      <img id="previewFotoPresensi" class="cam-preview" />
+    </div>
+    <input type="file" id="inputFotoPresensi" accept="image/*" capture="user" class="hidden" onchange="prosesGambar(this, 'PRESENSI')" />
+    <div style="margin-top:14px;">
+      <button class="btn btn-primary" onclick="kirimPresensi()">Kirim Presensi Sekarang</button>
+    </div>
+  </div>
+</div>
+
+<!-- AREA DOKUMEN PRINT A4 -->
+<div id="printArea"></div>
+
+<script>
+  // =========================================================================
+  // GANTI URL DI BAWAH INI DENGAN URL WEB APP APPS SCRIPT V2 MILIKMU
+  // =========================================================================
+  const API_URL = "https://script.google.com/macros/s/AKfycbwhgYRok7jsFzUhzO3Y6t9BWChVc7Wr5ZGgAGbhA8gdII797ix9Zj8tevGkkUYoAZuN/exec";
+
+  let currentUser = null;
+  let sysConfig = {};
+  let currentCoords = { lat: null, lng: null };
+  let tipePresensiAktif = "MASUK";
+  let base64Presensi = "";
+  let base64Kinerja = "";
+  let currentRekapData = null;
+
+  // INISIALISASI SAAT HALAMAN DIBUKA
+  window.addEventListener("DOMContentLoaded", () => {
+    jalankanJam();
+    ambilLokasiGPS();
+    const now = new Date();
+    const ym = now.toISOString().slice(0, 7);
+    document.getElementById("filterBulanRekap").value = ym;
+    document.getElementById("adminFilterBulan").value = ym;
+
+    const saved = localStorage.getItem("epamong_v2_user");
+    if (saved) {
+      currentUser = JSON.parse(saved);
+      tampilkanDashboard();
+    } else {
+      muatDaftarLogin();
+    }
+  });
+
+  function showLoader(text = "Memproses...") {
+    document.getElementById("loaderText").innerText = text;
+    document.getElementById("loader").classList.remove("hidden");
+  }
+  function hideLoader() {
+    document.getElementById("loader").classList.add("hidden");
+  }
+
+  function jalankanJam() {
+    setInterval(() => {
+      const now = new Date();
+      document.getElementById("liveClock").innerText = now.toLocaleTimeString("id-ID") + " WIB";
+    }, 1000);
+  }
+
+  function ambilLokasiGPS() {
+    const dot = document.getElementById("gpsDot");
+    const txt = document.getElementById("gpsText");
+    if (!navigator.geolocation) {
+      dot.className = "dot err";
+      txt.innerText = "GPS tidak didukung";
+      return;
+    }
+    txt.innerText = "Mencari GPS...";
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        currentCoords.lat = pos.coords.latitude.toFixed(6);
+        currentCoords.lng = pos.coords.longitude.toFixed(6);
+        dot.className = "dot ok";
+        txt.innerText = `GPS Akurat (±${Math.round(pos.coords.accuracy)}m)`;
+      },
+      () => {
+        dot.className = "dot err";
+        txt.innerText = "Aktifkan GPS HP!";
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }
+
+  // LOGIN & LOGOUT
+  async function muatDaftarLogin() {
+    document.getElementById("loginScreen").classList.remove("hidden");
+    showLoader("Memuat daftar pamong...");
+    try {
+      const res = await fetch(`${API_URL}?action=init`);
+      const json = await res.json();
+      if (json.status === "success") {
+        sysConfig = json.config;
+        const sel = document.getElementById("loginSelectPamong");
+        sel.innerHTML = '<option value="">-- Pilih Nama Anda --</option>';
+        json.pamong.forEach(p => {
+          sel.innerHTML += `<option value="${p.id_pamong}">${p.nama} (${p.jabatan})</option>`;
+        });
+      }
+    } catch (e) {
+      alert("Gagal terhubung ke server. Pastikan API_URL sudah diisi dengan benar.");
+    }
+    hideLoader();
+  }
+
+  async function prosesLogin() {
+    const id_pamong = document.getElementById("loginSelectPamong").value;
+    const pin = document.getElementById("loginPin").value;
+    if (!id_pamong || !pin) return alert("Pilih nama dan masukkan PIN terlebih dahulu!");
+
+    showLoader("Memverifikasi PIN...");
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "login", id_pamong, pin })
+      });
+      const json = await res.json();
+      if (json.status === "success") {
+        currentUser = json.user;
+        localStorage.setItem("epamong_v2_user", JSON.stringify(currentUser));
+        document.getElementById("loginScreen").classList.add("hidden");
+        tampilkanDashboard();
+      } else {
+        alert(json.message);
+      }
+    } catch (e) {
+      alert("Terjadi kesalahan koneksi saat login.");
+    }
+    hideLoader();
+  }
+
+  function logoutAkun() {
+    if (!confirm("Keluar dari akun ini?")) return;
+    localStorage.removeItem("epamong_v2_user");
+    location.reload();
+  }
+
+  // DASHBOARD UTAMA
+  async function tampilkanDashboard() {
+    document.getElementById("appShell").classList.remove("hidden");
+    document.getElementById("hdrNamaUser").innerText = currentUser.nama;
+    document.getElementById("hdrJabatanUser").innerText = `${currentUser.jabatan} • ${currentUser.wilayah}`;
+
+    // Tampilkan Tab Admin jika Role = ADMIN atau ADMIN_ONLY
+    if (currentUser.role === "ADMIN" || currentUser.role === "ADMIN_ONLY") {
+      document.getElementById("nav-tabAdmin").classList.remove("hidden");
+    }
+    if (currentUser.role === "ADMIN_ONLY") {
+      document.getElementById("boxTombolPresensi").classList.add("hidden");
+      document.getElementById("infoAdminOnly").classList.remove("hidden");
+    }
+
+    showLoader("Memuat data hari ini...");
+    try {
+      const [resInit, resDash] = await Promise.all([
+        fetch(`${API_URL}?action=init`),
+        fetch(`${API_URL}?action=dashboard_user&id_pamong=${currentUser.id_pamong}`)
+      ]);
+      const initJson = await resInit.json();
+      const dashJson = await resDash.json();
+
+      if (initJson.status === "success") {
+        sysConfig = initJson.config;
+        document.getElementById("cfgJamMasuk").value = sysConfig.JAM_MASUK_MAKS || "07:30";
+        document.getElementById("cfgJamPulang").value = sysConfig.JAM_PULANG_MIN || "15:30";
+        document.getElementById("cfgRadius").value = sysConfig.RADIUS_MAKS_METER || "150";
+      }
+
+      if (dashJson.status === "success") {
+        document.getElementById("badgeTanggal").innerText = dashJson.today;
+        const p = dashJson.presensiHariIni;
+        if (p && p.jam_masuk) {
+          document.getElementById("valJamMasuk").innerText = p.jam_masuk;
+          document.getElementById("valStatMasuk").innerText = p.status_masuk;
+          document.getElementById("valStatMasuk").style.color = "#16a34a";
+          document.getElementById("btnPresensiMasuk").disabled = true;
+          document.getElementById("btnPresensiMasuk").style.opacity = "0.5";
+        }
+        if (p && p.jam_pulang) {
+          document.getElementById("valJamPulang").innerText = p.jam_pulang;
+          document.getElementById("valStatPulang").innerText = p.status_pulang;
+          document.getElementById("valStatPulang").style.color = "#d97706";
+          document.getElementById("btnPresensiPulang").disabled = true;
+          document.getElementById("btnPresensiPulang").style.opacity = "0.5";
+        }
+
+        const listEl = document.getElementById("listKinerjaHariIni");
+        if (dashJson.kinerjaHariIni && dashJson.kinerjaHariIni.length > 0) {
+          listEl.innerHTML = dashJson.kinerjaHariIni.map(item => `
+            <div class="list-item">
+              <img src="${item.foto_url}" class="thumb" onerror="this.style.display='none'" />
+              <div style="flex:1;">
+                <span class="badge bg-blue">${item.kategori}</span>
+                <span style="font-size:11px;color:var(--muted);margin-left:6px;">${item.waktu}</span>
+                <div style="font-size:13px;font-weight:600;margin-top:4px;">${item.uraian}</div>
+              </div>
+            </div>
+          `).join("");
+        }
+      }
+    } catch (e) {
+      console.error(e);
+    }
+    hideLoader();
+  }
+
+  function pindahTab(tabId) {
+    document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+    document.querySelectorAll(".nav-btn").forEach(el => el.classList.remove("active"));
+    document.getElementById(tabId).classList.add("active");
+    document.getElementById("nav-" + tabId).classList.add("active");
+  }
+
+  // KOMPRESI FOTO OTOMATIS (AGAR CEPAT DIUNGGAH DARI HP)
+  function prosesGambar(input, target) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const maxW = 900;
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const compressed = canvas.toDataURL("image/jpeg", 0.78);
+
+        if (target === "PRESENSI") {
+          base64Presensi = compressed;
+          document.getElementById("previewFotoPresensi").src = compressed;
+          document.getElementById("previewFotoPresensi").style.display = "block";
+          document.getElementById("camPlaceholderPres").style.display = "none";
+        } else {
+          base64Kinerja = compressed;
+          document.getElementById("previewFotoKinerja").src = compressed;
+          document.getElementById("previewFotoKinerja").style.display = "block";
+          document.getElementById("camPlaceholderKin").style.display = "none";
+        }
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // PRESENSI MASUK / PULANG
+  function bukaModalPresensi(tipe) {
+    if (!currentCoords.lat) {
+      ambilLokasiGPS();
+      return alert("Koordinat GPS belum terkunci. Pastikan GPS/Lokasi di HP aktif lalu coba lagi.");
+    }
+    tipePresensiAktif = tipe;
+    base64Presensi = "";
+    document.getElementById("previewFotoPresensi").style.display = "none";
+    document.getElementById("camPlaceholderPres").style.display = "block";
+    document.getElementById("modalPresensiTitle").innerText = tipe === "MASUK" ? "Presensi Masuk Kantor" : "Presensi Pulang Kerja";
+    document.getElementById("modalGpsInfo").innerText = `Lokasi Terkunci: ${currentCoords.lat}, ${currentCoords.lng}`;
+    document.getElementById("modalPresensi").classList.remove("hidden");
+  }
+
+  function tutupModalPresensi() {
+    document.getElementById("modalPresensi").classList.add("hidden");
+  }
+
+  async function kirimPresensi() {
+    if (!base64Presensi) return alert("Silakan ambil foto selfie kehadiran terlebih dahulu!");
+    showLoader("Mengirim presensi...");
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "presensi",
+          tipe: tipePresensiAktif,
+          id_pamong: currentUser.id_pamong,
+          nama: currentUser.nama,
+          jabatan: currentUser.jabatan,
+          lat: currentCoords.lat,
+          lng: currentCoords.lng,
+          foto_base64: base64Presensi
+        })
+      });
+      const json = await res.json();
+      hideLoader();
+      alert(json.message);
+      if (json.status === "success") {
+        tutupModalPresensi();
+        tampilkanDashboard();
+      }
+    } catch (e) {
+      hideLoader();
+      alert("Gagal mengirim presensi. Periksa koneksi internet.");
+    }
+  }
+
+  // LAPOR KINERJA / DINAS LUAR / IZIN
+  async function kirimLaporanKinerja() {
+    const kategori = document.getElementById("kinKategori").value;
+    const uraian = document.getElementById("kinUraian").value.trim();
+    if (!uraian) return alert("Isi uraian kegiatan / keterangan terlebih dahulu!");
+    if (!base64Kinerja) return alert("Lampirkan foto dokumentasi / bukti terlebih dahulu!");
+
+    showLoader("Mengunggah laporan & foto...");
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "lapor_kinerja",
+          id_pamong: currentUser.id_pamong,
+          nama: currentUser.nama,
+          jabatan: currentUser.jabatan,
+          kategori,
+          uraian,
+          lat: currentCoords.lat,
+          lng: currentCoords.lng,
+          foto_base64: base64Kinerja
+        })
+      });
+      const json = await res.json();
+      hideLoader();
+      alert(json.message);
+      if (json.status === "success") {
+        document.getElementById("kinUraian").value = "";
+        base64Kinerja = "";
+        document.getElementById("previewFotoKinerja").style.display = "none";
+        document.getElementById("camPlaceholderKin").style.display = "block";
+        pindahTab("tabBeranda");
+        tampilkanDashboard();
+      }
+    } catch (e) {
+      hideLoader();
+      alert("Gagal mengirim laporan.");
+    }
+  }
+
+  // PANTAUAN TIM REAL-TIME
+  async function muatPantauanTim() {
+    showLoader("Memuat pantauan tim...");
+    try {
+      const res = await fetch(`${API_URL}?action=pantauan_hari_ini`);
+      const json = await res.json();
+      if (json.status === "success") {
+        const hadirHtml = json.data.kehadiran.map(k => {
+          let badgeClass = "bg-gray";
+          if (k.status.includes("TEPAT")) badgeClass = "bg-green";
+          else if (k.status.includes("TERLAMBAT") || k.status.includes("DINAS")) badgeClass = "bg-amber";
+          else if (k.status.includes("IZIN")) badgeClass = "bg-blue";
+
+          return `
+            <div class="list-item" style="justify-content:space-between;align-items:center;">
+              <div>
+                <div style="font-size:13px;font-weight:700;">${k.nama}</div>
+                <div style="font-size:11px;color:var(--muted);">${k.jabatan} • Masuk: ${k.jam_masuk} | Pulang: ${k.jam_pulang}</div>
+              </div>
+              <span class="badge ${badgeClass}">${k.status}</span>
+            </div>
+          `;
+        }).join("");
+        document.getElementById("listPantauanHadir").innerHTML = hadirHtml;
+
+        const feedHtml = json.data.feed_kinerja.length ? json.data.feed_kinerja.map(f => `
+          <div class="list-item">
+            <img src="${f.foto_url}" class="thumb" />
+            <div style="flex:1;">
+              <div style="font-size:12px;font-weight:700;">${f.nama} <span style="font-weight:400;color:var(--muted);">(${f.jabatan})</span></div>
+              <div style="font-size:12px;margin:3px 0;">${f.uraian}</div>
+              <span class="badge bg-green">${f.kategori}</span>
+              <span style="font-size:10px;color:var(--muted);margin-left:5px;">Pukul ${f.waktu}</span>
+            </div>
+          </div>
+        `).join("") : '<p style="font-size:12px;color:var(--muted);text-align:center;">Belum ada aktivitas lapangan hari ini.</p>';
+        document.getElementById("listFeedPublik").innerHTML = feedHtml;
+      }
+    } catch (e) {}
+    hideLoader();
+  }
+
+  // REKAP BULANAN & CETAK FOTO A4
+  async function muatRekapBulanan(targetId = null) {
+    const idPamong = targetId || currentUser.id_pamong;
+    const bulan = document.getElementById("filterBulanRekap").value;
+    showLoader("Menghitung rekap bulanan...");
+    try {
+      const res = await fetch(`${API_URL}?action=rekap_bulanan&id_pamong=${idPamong}&bulan=${bulan}`);
+      const json = await res.json();
+      if (json.status === "success") {
+        currentRekapData = json.rekap;
+        const r = json.rekap.ringkasan;
+        document.getElementById("rkHadir").innerText = `${r.hadir} / ${r.target_hari} hari`;
+        document.getElementById("rkSkorPres").innerText = `Skor Presensi: ${r.skor_presensi}%`;
+        document.getElementById("rkFoto").innerText = `${r.capaian_foto} / ${r.target_foto} foto`;
+        document.getElementById("rkSkorKin").innerText = `Skor Kinerja: ${r.skor_kinerja}%`;
+        document.getElementById("rkNominal").innerText = "Rp " + Number(r.nominal_terima).toLocaleString("id-ID");
+        document.getElementById("rkTotalPersen").innerText = `Total Capaian: ${r.total_persen}%`;
+        document.getElementById("ringkasanRekapBox").classList.remove("hidden");
+      }
+    } catch (e) {}
+    hideLoader();
+  }
+
+  function cetakLaporanIndividu(dataOverride = null) {
+    const d = dataOverride || currentRekapData;
+    if (!d) return alert("Data rekap belum dimuat.");
+    const cfg = d.config;
+    const p = d.profil;
+    const r = d.ringkasan;
+
+    const rowsPresensi = d.presensi.length ? d.presensi.map((item, idx) => `
+      <tr>
+        <td style="text-align:center;">${idx + 1}</td>
+        <td style="text-align:center;">${item.tanggal}</td>
+        <td style="text-align:center;">${item.jam_masuk || "-"}</td>
+        <td>${item.status_masuk || "-"}</td>
+        <td style="text-align:center;">${item.jam_pulang || "-"}</td>
+        <td>${item.status_pulang || "-"}</td>
+      </tr>
+    `).join("") : '<tr><td colspan="6" style="text-align:center;">Tidak ada data presensi bulan ini.</td></tr>';
+
+    const rowsKinerja = d.kinerja.length ? d.kinerja.map((item, idx) => `
+      <tr>
+        <td style="text-align:center;">${idx + 1}</td>
+        <td style="text-align:center;">${item.tanggal} ${item.waktu}</td>
+        <td style="text-align:center;">${item.kategori}</td>
+        <td>${item.uraian}</td>
+        <td style="text-align:center;">${item.status}</td>
+      </tr>
+    `).join("") : '<tr><td colspan="5" style="text-align:center;">Tidak ada laporan kegiatan bulan ini.</td></tr>';
+
+    const fotoCards = d.kinerja.filter(k => k.foto_url).map((k, idx) => `
+      <div class="photo-card">
+        <img src="${k.foto_url}" />
+        <p><b>${idx + 1}. [${k.kategori}] ${k.tanggal}</b><br/>${k.uraian}</p>
+      </div>
+    `).join("");
+
+    document.getElementById("printArea").innerHTML = `
+      <div class="p-header">
+        <h2>${cfg.NAMA_INSTANSI || "PEMERINTAH KALURAHAN GULUREJO"}</h2>
+        <p>${cfg.KAPANEWON_KAB || "Kapanewon Lendah, Kabupaten Kulon Progo"}</p>
+        <h3>REKAP PRESENSI DAN LAPORAN KINERJA PAMONG</h3>
+        <p>Periode Bulan: <b>${d.bulan}</b></p>
+      </div>
+
+      <table style="width:100%;margin-bottom:10px;font-size:10.5pt;">
+        <tr><td style="width:150px;">Nama Pamong</td><td>: <b>${p.nama}</b></td></tr>
+        <tr><td>Jabatan / Wilayah</td><td>: ${p.jabatan} (${p.wilayah})</td></tr>
+      </table>
+
+      <b>A. RINCIAN PRESENSI HARIAN</b>
+      <table class="p-table">
+        <thead>
+          <tr><th>No</th><th>Tanggal</th><th>Jam Masuk</th><th>Status Masuk</th><th>Jam Pulang</th><th>Status Pulang</th></tr>
+        </thead>
+        <tbody>${rowsPresensi}</tbody>
+      </table>
+
+      <b>B. RINCIAN KINERJA, DINAS LUAR & IZIN</b>
+      <table class="p-table">
+        <thead>
+          <tr><th>No</th><th>Waktu</th><th>Kategori</th><th>Uraian Kegiatan</th><th>Status</th></tr>
+        </thead>
+        <tbody>${rowsKinerja}</tbody>
+      </table>
+
+      <b>C. RINGKASAN PERHITUNGAN TUNJANGAN KINERJA</b>
+      <table class="p-table">
+        <tr><td>Kehadiran (${r.hadir} dari ${r.target_hari} hari)</td><td style="text-align:right;">Skor: ${r.skor_presensi}%</td></tr>
+        <tr><td>Capaian Dokumentasi Kinerja (${r.capaian_foto} dari ${r.target_foto} foto)</td><td style="text-align:right;">Skor: ${r.skor_kinerja}%</td></tr>
+        <tr><th>TOTAL CAPAIAN KINERJA (${r.total_persen}%)</th><th style="text-align:right;">Rp ${Number(r.nominal_terima).toLocaleString("id-ID")}</th></tr>
+      </table>
+
+      <table class="p-ttd">
+        <tr>
+          <td>Mengetahui,<br/>Lurah Gulurejo<br/><br/><br/><br/><u><b>${cfg.NAMA_LURAH || "BEJASANTOSA"}</b></u></td>
+          <td>Gulurejo, .............................<br/>${cfg.JABATAN_TTD_KANAN || "Sekretaris Kalurahan"}<br/><br/><br/><br/><u><b>${cfg.NAMA_TTD_KANAN || "WAHYU WIDAYAT"}</b></u></td>
+        </tr>
+      </table>
+
+      ${fotoCards ? `
+        <div class="page-break">
+          <div class="p-header">
+            <h3>LAMPIRAN DOKUMENTASI FOTO KINERJA</h3>
+            <p>${p.nama} (${p.jabatan}) — Periode ${d.bulan}</p>
+          </div>
+          <div class="photo-grid">${fotoCards}</div>
+        </div>
+      ` : ""}
+    `;
+
+    setTimeout(() => window.print(), 600);
+  }
+
+  // PANEL ADMIN
+  async function muatRekapSemuaAdmin() {
+    const bulan = document.getElementById("adminFilterBulan").value;
+    showLoader("Memuat rekap seluruh pamong...");
+    try {
+      const res = await fetch(`${API_URL}?action=admin_rekap_semua&bulan=${bulan}`);
+      const json = await res.json();
+      if (json.status === "success") {
+        window._adminRekapCache = json.data;
+        const html = json.data.map((item, idx) => `
+          <div class="list-item" style="justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:13px;font-weight:700;">${item.profil.nama}</div>
+              <div style="font-size:11px;color:var(--muted);">
+                Hadir: ${item.ringkasan.hadir} hr | Foto: ${item.ringkasan.capaian_foto} | Total: <b>${item.ringkasan.total_persen}%</b> (Rp ${Number(item.ringkasan.nominal_terima).toLocaleString("id-ID")})
+              </div>
+            </div>
+            <button class="btn btn-blue btn-sm" onclick="cetakLaporanIndividu(window._adminRekapCache[${idx}])">Cetak PDF</button>
+          </div>
+        `).join("");
+        document.getElementById("adminRekapList").innerHTML = html;
+      }
+    } catch (e) {}
+    hideLoader();
+  }
+
+  async function simpanPengaturanAdmin() {
+    const updates = {
+      JAM_MASUK_MAKS: document.getElementById("cfgJamMasuk").value,
+      JAM_PULANG_MIN: document.getElementById("cfgJamPulang").value,
+      RADIUS_MAKS_METER: document.getElementById("cfgRadius").value
+    };
+    showLoader("Menyimpan pengaturan...");
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "admin_update_config", updates })
+      });
+      const json = await res.json();
+      alert(json.message);
+    } catch (e) {
+      alert("Gagal menyimpan pengaturan.");
+    }
+    hideLoader();
+  }
+</script>
+</body>
+</html>
