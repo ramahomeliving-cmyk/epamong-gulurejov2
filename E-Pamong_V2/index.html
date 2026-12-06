@@ -137,9 +137,16 @@
 
     /* CAMERA / PHOTO UPLOAD */
     .cam-box {
-      border: 2px dashed #cbd5e1; border-radius: 14px; padding: 16px; text-align: center;
-      background: #f8fafc; cursor: pointer; position: relative; overflow: hidden;
+      border: 2px dashed #cbd5e1; border-radius: 14px; padding: 14px; text-align: center;
+      background: #f8fafc; position: relative; overflow: hidden;
     }
+    .cam-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .cam-choice-btn {
+      background: #fff; border: 1.5px solid var(--primary); color: var(--primary);
+      padding: 10px 8px; border-radius: 11px; font-size: 12px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .cam-choice-btn:active { background: var(--primary-soft); }
     .cam-preview { width: 100%; max-height: 240px; object-fit: cover; border-radius: 12px; display: none; margin-top: 8px; }
 
     /* LIST ITEMS */
@@ -344,15 +351,35 @@
         </div>
         <div class="form-group">
           <label>Foto Dokumentasi / Bukti</label>
-          <div class="cam-box" onclick="document.getElementById('inputFotoKinerja').click()">
+          <div class="cam-box">
             <div id="camPlaceholderKin">
-              <div style="font-size:24px;">📷</div>
-              <div style="font-size:13px;font-weight:700;margin-top:4px;">Tap untuk Ambil Foto / Pilih Galeri</div>
-              <div style="font-size:11px;color:var(--muted);">Otomatis dikompres agar cepat terkirim</div>
+              <div style="font-size:12px;font-weight:700;color:#334155;">Pilih Sumber Foto Dokumentasi</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:2px;">Foto dari galeri hanya dapat diunggah 1 kali (anti-duplikat)</div>
+              <div class="cam-btn-row">
+                <button type="button" class="cam-choice-btn" onclick="document.getElementById('inputKameraKinerja').click()">
+                  📷 Kamera Langsung
+                </button>
+                <button type="button" class="cam-choice-btn" onclick="document.getElementById('inputGaleriKinerja').click()">
+                  🖼️ Pilih dari Galeri
+                </button>
+              </div>
             </div>
             <img id="previewFotoKinerja" class="cam-preview" />
+            <div id="btnGantiFotoKin" class="hidden" style="margin-top:8px;">
+              <div class="cam-btn-row">
+                <button type="button" class="cam-choice-btn" onclick="document.getElementById('inputKameraKinerja').click()">
+                  📷 Foto Ulang
+                </button>
+                <button type="button" class="cam-choice-btn" onclick="document.getElementById('inputGaleriKinerja').click()">
+                  🖼️ Ganti Galeri
+                </button>
+              </div>
+            </div>
           </div>
-          <input type="file" id="inputFotoKinerja" accept="image/*" capture="environment" class="hidden" onchange="prosesGambar(this, 'KINERJA')" />
+          <!-- Input khusus Kamera -->
+          <input type="file" id="inputKameraKinerja" accept="image/*" capture="environment" class="hidden" onchange="prosesGambar(this, 'KINERJA')" />
+          <!-- Input khusus Galeri -->
+          <input type="file" id="inputGaleriKinerja" accept="image/*" class="hidden" onchange="prosesGambar(this, 'KINERJA')" />
         </div>
         <button class="btn btn-primary" onclick="kirimLaporanKinerja()">Kirim Laporan Sekarang</button>
       </div>
@@ -537,6 +564,7 @@
   let tipePresensiAktif = "MASUK";
   let base64Presensi = "";
   let base64Kinerja = "";
+  let hashFotoKinerjaAktif = "";
   let activeCameraStream = null;
   let isLiveCameraReady = false;
 
@@ -787,10 +815,58 @@
     document.getElementById("nav-" + tabId).classList.add("active");
   }
 
-  // KOMPRESI FOTO OTOMATIS
-  function prosesGambar(input, target) {
+  // HITUNG SIDIK JARI DIGITAL (SHA-256 HASH) FILE GAMBAR DI BROWSER
+  async function hitungHashFile(file) {
+    try {
+      const buffer = await file.arrayBuffer();
+      const hashBuffer = await crypto.subtle.digest("SHA-256", buffer);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+    } catch (e) {
+      // Fallback jika browser tidak mendukung WebCrypto (misal non-HTTPS lokal)
+      return `FALLBACK_${file.name}_${file.size}_${file.lastModified}`;
+    }
+  }
+
+  function getRiwayatHashLokal() {
+    try {
+      return JSON.parse(localStorage.getItem("epamong_uploaded_hashes") || "[]");
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function simpanHashLokal(hash) {
+    if (!hash) return;
+    const list = getRiwayatHashLokal();
+    if (!list.includes(hash)) {
+      list.push(hash);
+      // Simpan maksimal 300 riwayat terakhir di HP
+      if (list.length > 300) list.shift();
+      localStorage.setItem("epamong_uploaded_hashes", JSON.stringify(list));
+    }
+  }
+
+  // KOMPRESI FOTO & CEK ANTI-DUPLIKAT
+  async function prosesGambar(input, target) {
     const file = input.files[0];
     if (!file) return;
+
+    if (target === "KINERJA") {
+      const fileHash = await hitungHashFile(file);
+      const riwayatLokal = getRiwayatHashLokal();
+      if (riwayatLokal.includes(fileHash)) {
+        input.value = "";
+        base64Kinerja = "";
+        hashFotoKinerjaAktif = "";
+        document.getElementById("previewFotoKinerja").style.display = "none";
+        document.getElementById("camPlaceholderKin").classList.remove("hidden");
+        document.getElementById("btnGantiFotoKin").classList.add("hidden");
+        return alert("⚠️ Gambar ini sudah pernah Anda unggah sebelumnya!\n\nSilakan pilih foto lain dari galeri atau ambil foto baru menggunakan kamera.");
+      }
+      hashFotoKinerjaAktif = fileHash;
+    }
+
     const reader = new FileReader();
     reader.onload = (e) => {
       const img = new Image();
@@ -813,7 +889,8 @@
           base64Kinerja = compressed;
           document.getElementById("previewFotoKinerja").src = compressed;
           document.getElementById("previewFotoKinerja").style.display = "block";
-          document.getElementById("camPlaceholderKin").style.display = "none";
+          document.getElementById("camPlaceholderKin").classList.add("hidden");
+          document.getElementById("btnGantiFotoKin").classList.remove("hidden");
         }
       };
       img.src = e.target.result;
@@ -992,7 +1069,7 @@
     if (!uraian) return alert("Isi uraian kegiatan / keterangan terlebih dahulu!");
     if (!base64Kinerja) return alert("Lampirkan foto dokumentasi / bukti terlebih dahulu!");
 
-    showLoader("Mengunggah laporan & foto...");
+    showLoader("Memeriksa foto & mengunggah laporan...");
     try {
       const res = await fetch(API_URL, {
         method: "POST",
@@ -1005,19 +1082,28 @@
           uraian,
           lat: currentCoords.lat,
           lng: currentCoords.lng,
-          foto_base64: base64Kinerja
+          foto_base64: base64Kinerja,
+          foto_hash: hashFotoKinerjaAktif
         })
       });
       const json = await res.json();
       hideLoader();
       alert(json.message);
-      if (json.status === "success") {
-        document.getElementById("kinUraian").value = "";
+      if (json.status === "success" || json.duplicate) {
+        if (hashFotoKinerjaAktif) simpanHashLokal(hashFotoKinerjaAktif);
         base64Kinerja = "";
+        hashFotoKinerjaAktif = "";
+        document.getElementById("inputKameraKinerja").value = "";
+        document.getElementById("inputGaleriKinerja").value = "";
         document.getElementById("previewFotoKinerja").style.display = "none";
-        document.getElementById("camPlaceholderKin").style.display = "block";
-        pindahTab("tabBeranda");
-        tampilkanDashboard();
+        document.getElementById("camPlaceholderKin").classList.remove("hidden");
+        document.getElementById("btnGantiFotoKin").classList.add("hidden");
+
+        if (json.status === "success") {
+          document.getElementById("kinUraian").value = "";
+          pindahTab("tabBeranda");
+          tampilkanDashboard();
+        }
       }
     } catch (e) {
       hideLoader();
@@ -1075,7 +1161,7 @@
     hideLoader();
   }
 
-  // REKAP BULANAN PAMONG (25% MASUK + 25% PULANG + 50% KINERJA)
+  // REKAP BULANAN PAMONG
   async function muatRekapBulanan(targetId = null) {
     const idPamong = targetId || currentUser.id_pamong;
     const bulan = document.getElementById("filterBulanRekap").value;
@@ -1110,7 +1196,6 @@
   function gabungkanKehadiranUntukCetak(d) {
     const mapTanggal = new Map();
 
-    // 1. Masukkan semua presensi kantor
     (d.presensi || []).forEach(p => {
       mapTanggal.set(p.tanggal, {
         tanggal: p.tanggal,
@@ -1121,13 +1206,11 @@
       });
     });
 
-    // 2. Sisipkan / lengkapi tanggal Dinas Luar, Izin, atau Sakit
     (d.kinerja || []).forEach(k => {
       const kat = String(k.kategori || "").toUpperCase();
       if (kat === "DINAS_LUAR" || kat === "IZIN" || kat === "SAKIT") {
         const labelKat = kat.replace("_", " ");
         if (!mapTanggal.has(k.tanggal)) {
-          // Tidak presensi di kantor karena Dinas Luar / Izin / Sakit seharian
           mapTanggal.set(k.tanggal, {
             tanggal: k.tanggal,
             jam_masuk: k.waktu || "-",
@@ -1136,7 +1219,6 @@
             status_pulang: labelKat
           });
         } else {
-          // Sudah presensi masuk pagi, lalu siang/sore Dinas Luar sehingga tidak presensi pulang di kantor
           const existing = mapTanggal.get(k.tanggal);
           if (!existing.jam_pulang || existing.jam_pulang === "-") {
             existing.jam_pulang = k.waktu || "-";
@@ -1146,7 +1228,6 @@
       }
     });
 
-    // Urutkan kronologis dari tanggal awal ke akhir bulan
     return Array.from(mapTanggal.values()).sort((a, b) => a.tanggal.localeCompare(b.tanggal));
   }
 
