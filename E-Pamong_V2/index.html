@@ -270,6 +270,7 @@
       .p-table { width: 100%; border-collapse: collapse; margin: 6px 0 14px; font-size: 9.5pt; }
       .p-table th, .p-table td { border: 1px solid #000; padding: 5px 6px; text-align: left; }
       .p-table th { background: #e2e8f0 !important; -webkit-print-color-adjust: exact; text-align: center; }
+      .p-row-highlight td { background: #dcfce7 !important; -webkit-print-color-adjust: exact; font-weight: bold; }
       .p-ttd { width: 100%; margin-top: 24px; text-align: center; font-size: 10pt; table-layout: fixed; break-inside: avoid; }
       .p-ttd td { width: 33.33%; vertical-align: top; padding: 0 4px; }
       .page-break { page-break-before: always; }
@@ -1348,7 +1349,7 @@
     return Array.from(mapTanggal.values()).sort((a, b) => a.tanggal.localeCompare(b.tanggal));
   }
 
-  // CETAK PDF A4 (TERPUSAT DI PANEL ADMIN - FORMAT TANGGAL DD-MM-YYYY)
+  // CETAK PDF A4 (FORMAT RINGKASAN TUKIN RINCI + TANGGAL DD-MM-YYYY + 3 TTD)
   async function cetakLaporanAdmin(d) {
     if (!d) return alert("Data rekap belum dimuat.");
     const cfg = d.config;
@@ -1387,6 +1388,15 @@
       </div>
     `).join("");
 
+    const ketMasukExtra = [];
+    if (r.terlambat_masuk > 0) ketMasukExtra.push(`Terlambat: ${r.terlambat_masuk}x`);
+    if (r.izin_dinas_luar > 0) ketMasukExtra.push(`DL/Izin: ${r.izin_dinas_luar}x`);
+    const teksDetailMasuk = `${r.masuk_sah} dari ${r.target_hari} hari kerja` + (ketMasukExtra.length ? ` (${ketMasukExtra.join(", ")})` : "");
+
+    const ketPulangExtra = [];
+    if (r.pulang_cepat > 0) ketPulangExtra.push(`Pulang Cepat: ${r.pulang_cepat}x`);
+    const teksDetailPulang = `${r.pulang_sah} dari ${r.target_hari} hari kerja` + (ketPulangExtra.length ? ` (${ketPulangExtra.join(", ")})` : "");
+
     const printEl = document.getElementById("printArea");
     printEl.innerHTML = `
       <div class="p-header">
@@ -1419,10 +1429,46 @@
 
       <b>C. RINGKASAN PERHITUNGAN TUNJANGAN KINERJA</b>
       <table class="p-table">
-        <tr><td>Presensi Masuk Tepat Waktu/DL/Izin (${r.masuk_sah} dari ${r.target_hari} hari — Bobot 25%)</td><td style="text-align:right;">Skor: ${r.skor_masuk}%</td></tr>
-        <tr><td>Presensi Pulang Tepat Waktu/DL/Izin (${r.pulang_sah} dari ${r.target_hari} hari — Bobot 25%)</td><td style="text-align:right;">Skor: ${r.skor_pulang}%</td></tr>
-        <tr><td>Capaian Dokumentasi Kinerja (${r.capaian_foto} dari ${r.target_foto} foto — Bobot 50%)</td><td style="text-align:right;">Skor: ${r.skor_kinerja}%</td></tr>
-        <tr><th>TOTAL CAPAIAN KINERJA (${r.total_persen}%)</th><th style="text-align:right;">Rp ${Number(r.nominal_terima).toLocaleString("id-ID")}</th></tr>
+        <tr>
+          <td style="width:45%;">Presensi Masuk Tepat Waktu + Dinas Luar</td>
+          <td>${teksDetailMasuk}</td>
+        </tr>
+        <tr>
+          <td>Skor Komponen Masuk (Maks 25%)</td>
+          <td>${r.skor_masuk}%</td>
+        </tr>
+        <tr>
+          <td>Presensi Pulang Tepat Waktu + Dinas Luar</td>
+          <td>${teksDetailPulang}</td>
+        </tr>
+        <tr>
+          <td>Skor Komponen Pulang (Maks 25%)</td>
+          <td>${r.skor_pulang}%</td>
+        </tr>
+        <tr>
+          <td><b>Total Skor Komponen Presensi (Maks 50%)</b></td>
+          <td><b>${r.skor_presensi}%</b></td>
+        </tr>
+        <tr>
+          <td>Capaian Foto Status Kinerja</td>
+          <td>${r.capaian_foto} dari ${r.target_foto} foto</td>
+        </tr>
+        <tr>
+          <td><b>Skor Komponen Kinerja (Maks 50%)</b></td>
+          <td><b>${r.skor_kinerja}%</b></td>
+        </tr>
+        <tr>
+          <th>TOTAL PERSENTASE TUNJANGAN KINERJA</th>
+          <th>${r.total_persen}%</th>
+        </tr>
+        <tr>
+          <td>Pagu Tunjangan Bulanan</td>
+          <td style="text-align:right;">Rp ${Number(p.pagu || 0).toLocaleString("id-ID")}</td>
+        </tr>
+        <tr class="p-row-highlight">
+          <td>NOMINAL TUNJANGAN DITERIMA</td>
+          <td style="text-align:right;">Rp ${Number(r.nominal_terima).toLocaleString("id-ID")}</td>
+        </tr>
       </table>
 
       <table class="p-ttd">
