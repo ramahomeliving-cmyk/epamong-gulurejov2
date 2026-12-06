@@ -256,18 +256,22 @@
     /* AREA CETAK A4 (KHUSUS ADMIN) */
     #printArea { display: none; }
     @media print {
+      @page {
+        size: A4 portrait;
+        margin: 14mm 15mm;
+      }
       body { background: #fff; padding: 0; }
       #appShell, #loginScreen, .modal-backdrop, .loader-overlay { display: none !important; }
       #printArea { display: block !important; color: #000; font-family: 'Times New Roman', serif; font-size: 11pt; }
       .p-header { text-align: center; border-bottom: 3px double #000; padding-bottom: 8px; margin-bottom: 12px; }
       .p-header h2 { font-size: 13pt; margin: 0; text-transform: uppercase; }
       .p-header h3 { font-size: 14pt; margin: 2px 0; text-transform: uppercase; }
-      .p-header p { font-size: 10pt; margin: 0; }
-      .p-table { width: 100%; border-collapse: collapse; margin: 8px 0 14px; font-size: 9.5pt; }
+      .p-header p { font-size: 10.5pt; margin: 0; }
+      .p-table { width: 100%; border-collapse: collapse; margin: 6px 0 14px; font-size: 9.5pt; }
       .p-table th, .p-table td { border: 1px solid #000; padding: 5px 6px; text-align: left; }
       .p-table th { background: #e2e8f0 !important; -webkit-print-color-adjust: exact; text-align: center; }
-      .p-ttd { width: 100%; margin-top: 22px; text-align: center; font-size: 10.5pt; }
-      .p-ttd td { width: 50%; vertical-align: top; }
+      .p-ttd { width: 100%; margin-top: 24px; text-align: center; font-size: 10pt; table-layout: fixed; break-inside: avoid; }
+      .p-ttd td { width: 33.33%; vertical-align: top; padding: 0 4px; }
       .page-break { page-break-before: always; }
       .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
       .photo-card { border: 1px solid #999; padding: 6px; text-align: center; break-inside: avoid; }
@@ -656,6 +660,21 @@
     }, 1000);
   }
 
+  // FORMAT PERIODE BULAN (CONTOH: "2026-12" -> "Desember 2026")
+  function formatBulanIndonesia(ymStr) {
+    if (!ymStr || !ymStr.includes("-")) return ymStr || "-";
+    const namaBulan = [
+      "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+      "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    ];
+    const [tahun, bulanAngka] = ymStr.split("-");
+    const idx = parseInt(bulanAngka, 10) - 1;
+    if (idx >= 0 && idx < 12) {
+      return `${namaBulan[idx]} ${tahun}`;
+    }
+    return ymStr;
+  }
+
   function hitungJarakClient(lat1, lon1, lat2, lon2) {
     const R = 6371e3;
     const p1 = lat1 * Math.PI / 180;
@@ -739,7 +758,7 @@
     const badge = document.getElementById("loginPreviewBadge");
 
     avatarRing.classList.remove("pop");
-    void avatarRing.offsetWidth; // Trigger reflow agar animasi pop ulang
+    void avatarRing.offsetWidth;
     avatarRing.classList.add("pop");
 
     const pamong = pamongListCache.find(p => String(p.id_pamong) === String(idPamong));
@@ -759,7 +778,6 @@
     badge.innerText = `👋 Sugeng rawuh, ${pamong.nama}`;
     badge.classList.remove("hidden");
 
-    // Otomatis fokuskan kursor ke kolom PIN biar praktis
     document.getElementById("loginPin").focus();
   }
 
@@ -1319,12 +1337,13 @@
     return Array.from(mapTanggal.values()).sort((a, b) => a.tanggal.localeCompare(b.tanggal));
   }
 
-  // CETAK PDF A4 (TERPUSAT DI PANEL ADMIN)
+  // CETAK PDF A4 (TERPUSAT DI PANEL ADMIN - 3 TANDA TANGAN + BULAN INDONESIA)
   async function cetakLaporanAdmin(d) {
     if (!d) return alert("Data rekap belum dimuat.");
     const cfg = d.config;
     const p = d.profil;
     const r = d.ringkasan;
+    const periodeLabel = formatBulanIndonesia(d.bulan);
 
     showLoader("Menyiapkan dokumen & foto lampiran...");
 
@@ -1363,7 +1382,7 @@
         <h2>${cfg.NAMA_INSTANSI || "PEMERINTAH KALURAHAN GULUREJO"}</h2>
         <p>${cfg.KAPANEWON_KAB || "Kapanewon Lendah, Kabupaten Kulon Progo"}</p>
         <h3>REKAP PRESENSI DAN LAPORAN KINERJA PAMONG</h3>
-        <p>Periode Bulan: <b>${d.bulan}</b></p>
+        <p>Periode Bulan: <b>${periodeLabel}</b></p>
       </div>
 
       <table style="width:100%;margin-bottom:10px;font-size:10.5pt;">
@@ -1397,8 +1416,24 @@
 
       <table class="p-ttd">
         <tr>
-          <td>Mengetahui,<br/>Lurah Gulurejo<br/><br/><br/><br/><u><b>${cfg.NAMA_LURAH || "BEJASANTOSA"}</b></u></td>
-          <td>Gulurejo, .............................<br/>${cfg.JABATAN_TTD_KANAN || "Sekretaris Kalurahan"}<br/><br/><br/><br/><u><b>${cfg.NAMA_TTD_KANAN || "WAHYU WIDAYAT"}</b></u></td>
+          <td>
+            Mengetahui,<br/>
+            Lurah Gulurejo
+            <br/><br/><br/><br/>
+            <u><b>${cfg.NAMA_LURAH || "BEJASANTOSA"}</b></u>
+          </td>
+          <td>
+            Menyetujui,<br/>
+            ${cfg.JABATAN_TTD_KANAN || "Sekretaris Kalurahan"}
+            <br/><br/><br/><br/>
+            <u><b>${cfg.NAMA_TTD_KANAN || "WAHYU WIDAYAT"}</b></u>
+          </td>
+          <td>
+            Gulurejo, ..........................<br/>
+            Pamong Kalurahan
+            <br/><br/><br/><br/>
+            <u><b>${p.nama}</b></u>
+          </td>
         </tr>
       </table>
 
@@ -1406,7 +1441,7 @@
         <div class="page-break">
           <div class="p-header">
             <h3>LAMPIRAN DOKUMENTASI FOTO KINERJA</h3>
-            <p>${p.nama} (${p.jabatan}) — Periode ${d.bulan}</p>
+            <p>${p.nama} (${p.jabatan}) — Periode ${periodeLabel}</p>
           </div>
           <div class="photo-grid">${fotoCards}</div>
         </div>
