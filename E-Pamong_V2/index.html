@@ -35,11 +35,15 @@
       position: sticky; top: 0; z-index: 40;
     }
     .header-top { display: flex; justify-content: space-between; align-items: center; }
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 11px; }
     .brand-badge {
-      width: 40px; height: 40px; border-radius: 12px;
-      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28);
+      width: 44px; height: 44px; border-radius: 13px;
+      background: rgba(255,255,255,0.16); border: 1.5px solid rgba(255,255,255,0.35);
       display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px;
+      overflow: hidden; flex-shrink: 0;
+    }
+    .brand-badge img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
     }
     .brand-title h1 { font-size: 15px; font-weight: 800; letter-spacing: 0.3px; }
     .brand-title p { font-size: 11px; opacity: 0.85; }
@@ -120,6 +124,12 @@
     }
     .list-item:last-child { border-bottom: none; padding-bottom: 0; }
     .thumb { width: 54px; height: 54px; border-radius: 11px; object-fit: cover; background: #e2e8f0; flex-shrink: 0; }
+    .mini-avatar {
+      width: 36px; height: 36px; border-radius: 10px; background: var(--primary-soft); color: var(--primary);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px;
+      overflow: hidden; flex-shrink: 0;
+    }
+    .mini-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .badge {
       display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 700;
     }
@@ -188,17 +198,6 @@
       .photo-card img { width: 100%; height: 150px; object-fit: cover; display: block; margin-bottom: 5px; }
       .photo-card p { font-size: 8.5pt; line-height: 1.25; }
     }
-
-    /* Sembunyikan paksa badge Powered by Netlify */
-    a[href*="netlify.com"],
-    div[style*="z-index: 2147483647"],
-    iframe[src*="netlify"] {
-      display: none !important;
-      visibility: hidden !important;
-      opacity: 0 !important;
-      pointer-events: none !important;
-    }
-
   </style>
 </head>
 <body>
@@ -240,7 +239,7 @@
   <header class="app-header">
     <div class="header-top">
       <div class="brand">
-        <div class="brand-badge">EG</div>
+        <div id="hdrAvatarBox" class="brand-badge">EG</div>
         <div class="brand-title">
           <h1 id="hdrNamaUser">NAMA PAMONG</h1>
           <p id="hdrJabatanUser">Jabatan • Wilayah</p>
@@ -477,9 +476,6 @@
 <div id="printArea"></div>
 
 <script>
-  // =========================================================================
-  // GANTI URL DI BAWAH INI DENGAN URL WEB APP APPS SCRIPT V2 MILIKMU
-  // =========================================================================
   const API_URL = "https://script.google.com/macros/s/AKfycbwhgYRok7jsFzUhzO3Y6t9BWChVc7Wr5ZGgAGbhA8gdII797ix9Zj8tevGkkUYoAZuN/exec";
 
   let currentUser = null;
@@ -547,6 +543,16 @@
     );
   }
 
+  // HELPER RENDER FOTO PROFIL DI KOTAK AVATAR HEADER
+  function renderHeaderAvatar(fotoUrl) {
+    const avatarBox = document.getElementById("hdrAvatarBox");
+    if (fotoUrl && fotoUrl.trim() !== "") {
+      avatarBox.innerHTML = `<img src="${fotoUrl}" alt="Foto Profil" onerror="this.parentElement.innerText='EG'">`;
+    } else {
+      avatarBox.innerText = "EG";
+    }
+  }
+
   // LOGIN & LOGOUT
   async function muatDaftarLogin() {
     document.getElementById("loginScreen").classList.remove("hidden");
@@ -605,6 +611,7 @@
     document.getElementById("appShell").classList.remove("hidden");
     document.getElementById("hdrNamaUser").innerText = currentUser.nama;
     document.getElementById("hdrJabatanUser").innerText = `${currentUser.jabatan} • ${currentUser.wilayah}`;
+    renderHeaderAvatar(currentUser.foto_url);
 
     // Tampilkan Tab Admin jika Role = ADMIN atau ADMIN_ONLY
     if (currentUser.role === "ADMIN" || currentUser.role === "ADMIN_ONLY") {
@@ -629,6 +636,14 @@
         document.getElementById("cfgJamMasuk").value = sysConfig.JAM_MASUK_MAKS || "07:30";
         document.getElementById("cfgJamPulang").value = sysConfig.JAM_PULANG_MIN || "15:30";
         document.getElementById("cfgRadius").value = sysConfig.RADIUS_MAKS_METER || "150";
+
+        // Sinkronisasi foto_url terbaru dari Master_Pamong tanpa perlu logout
+        const me = (initJson.pamong || []).find(p => String(p.id_pamong) === String(currentUser.id_pamong));
+        if (me) {
+          currentUser.foto_url = me.foto_url || "";
+          localStorage.setItem("epamong_v2_user", JSON.stringify(currentUser));
+          renderHeaderAvatar(currentUser.foto_url);
+        }
       }
 
       if (dashJson.status === "success") {
@@ -812,11 +827,19 @@
           else if (k.status.includes("TERLAMBAT") || k.status.includes("DINAS")) badgeClass = "bg-amber";
           else if (k.status.includes("IZIN")) badgeClass = "bg-blue";
 
+          const inisial = (k.nama || "EG").split(" ").map(w => w[0]).slice(0, 2).join("");
+          const avatarHtml = k.foto_url
+            ? `<div class="mini-avatar"><img src="${k.foto_url}" onerror="this.parentElement.innerText='${inisial}'"></div>`
+            : `<div class="mini-avatar">${inisial}</div>`;
+
           return `
             <div class="list-item" style="justify-content:space-between;align-items:center;">
-              <div>
-                <div style="font-size:13px;font-weight:700;">${k.nama}</div>
-                <div style="font-size:11px;color:var(--muted);">${k.jabatan} • Masuk: ${k.jam_masuk} | Pulang: ${k.jam_pulang}</div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                ${avatarHtml}
+                <div>
+                  <div style="font-size:13px;font-weight:700;">${k.nama}</div>
+                  <div style="font-size:11px;color:var(--muted);">${k.jabatan} • Masuk: ${k.jam_masuk} | Pulang: ${k.jam_pulang}</div>
+                </div>
               </div>
               <span class="badge ${badgeClass}">${k.status}</span>
             </div>
