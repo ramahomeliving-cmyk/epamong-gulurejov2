@@ -70,12 +70,58 @@
     }
     .card-title { font-size: 14px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
 
-    /* LOGIN SCREEN */
-    .login-wrap { max-width: 420px; margin: 28px auto; padding: 16px; }
-    .login-card { background: #fff; border-radius: 22px; padding: 24px 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.06); border: 1px solid var(--border); }
+    /* LOGIN SCREEN ESTETIK */
+    .login-wrap { max-width: 420px; margin: 22px auto; padding: 16px; }
+    .login-card {
+      background: #fff; border-radius: 26px; overflow: hidden;
+      box-shadow: 0 14px 34px rgba(15, 81, 50, 0.1); border: 1px solid var(--border);
+    }
+    .login-banner {
+      background: linear-gradient(135deg, #0b3d26 0%, #198754 100%);
+      height: 92px;
+      position: relative;
+      display: flex;
+      justify-content: center;
+    }
+    .login-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255,255,255,0.12) 1px, transparent 1px);
+      background-size: 14px 14px;
+    }
+    .login-avatar-ring {
+      width: 86px; height: 86px; border-radius: 50%;
+      background: #fff; padding: 4px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
+      position: absolute; bottom: -43px; z-index: 2;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .login-avatar-ring.pop { transform: scale(1.06); }
     .login-logo {
-      width: 56px; height: 56px; border-radius: 16px; background: var(--primary-soft); color: var(--primary);
-      display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; margin: 0 auto 12px;
+      width: 100%; height: 100%; border-radius: 50%;
+      background: linear-gradient(135deg, #e8f5ee 0%, #d1fae5 100%);
+      color: var(--primary);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; font-weight: 800; overflow: hidden;
+    }
+    .login-logo img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      animation: fadeInScale 0.28s ease-out;
+    }
+    @keyframes fadeInScale {
+      from { opacity: 0; transform: scale(0.88); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .login-body { padding: 52px 22px 24px; }
+    .login-preview-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--primary-soft); color: var(--primary);
+      border: 1px solid #bbf7d0;
+      padding: 5px 12px; border-radius: 999px;
+      font-size: 11px; font-weight: 700;
+      margin: 8px auto 0;
+      animation: fadeInScale 0.25s ease-out;
     }
 
     /* FORMS */
@@ -238,28 +284,39 @@
   <div id="loaderText" style="font-size:13px;font-weight:700;color:#0f5132;">Memuat sistem...</div>
 </div>
 
-<!-- 1. LAYAR LOGIN SEKALI JALAN -->
+<!-- 1. LAYAR LOGIN SEKALI JALAN (DENGAN PREVIEW FOTO PAMONG) -->
 <div id="loginScreen" class="login-wrap hidden">
   <div class="login-card">
-    <div class="login-logo">EG</div>
-    <h2 style="text-align:center;font-size:18px;font-weight:800;">E-PAMONG GULUREJO</h2>
-    <p style="text-align:center;font-size:12px;color:var(--muted);margin-bottom:20px;">
-      Sistem Presensi & Kinerja Digital Kalurahan Gulurejo
-    </p>
-    <div class="form-group">
-      <label>Pilih Nama Pamong / Akun</label>
-      <select id="loginSelectPamong">
-        <option value="">-- Memuat daftar pamong... --</option>
-      </select>
+    <div class="login-banner">
+      <div id="loginAvatarRing" class="login-avatar-ring">
+        <div id="loginAvatarBox" class="login-logo">EG</div>
+      </div>
     </div>
-    <div class="form-group">
-      <label>PIN Keamanan (4 Digit)</label>
-      <input type="password" id="loginPin" inputmode="numeric" maxlength="6" placeholder="Masukkan PIN Anda" />
+
+    <div class="login-body">
+      <div style="text-align:center;margin-bottom:18px;">
+        <h2 style="font-size:18px;font-weight:800;letter-spacing:0.2px;">E-PAMONG GULUREJO</h2>
+        <p style="font-size:12px;color:var(--muted);margin-top:2px;">
+          Sistem Presensi & Kinerja Digital Kalurahan Gulurejo
+        </p>
+        <div id="loginPreviewBadge" class="login-preview-pill hidden"></div>
+      </div>
+
+      <div class="form-group">
+        <label>Pilih Nama Pamong / Akun</label>
+        <select id="loginSelectPamong" onchange="previewPamongLogin()">
+          <option value="">-- Memuat daftar pamong... --</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>PIN Keamanan (4 Digit)</label>
+        <input type="password" id="loginPin" inputmode="numeric" maxlength="6" placeholder="Masukkan PIN Anda" onkeydown="if(event.key==='Enter') prosesLogin()" />
+      </div>
+      <button class="btn btn-primary" onclick="prosesLogin()">Masuk ke Aplikasi</button>
+      <p style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px;">
+        Perangkat akan mengingat akun Anda secara otomatis setelah masuk.
+      </p>
     </div>
-    <button class="btn btn-primary" onclick="prosesLogin()">Masuk ke Aplikasi</button>
-    <p style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px;">
-      Perangkat akan mengingat akun Anda secara otomatis setelah masuk.
-    </p>
   </div>
 </div>
 
@@ -376,9 +433,7 @@
               </div>
             </div>
           </div>
-          <!-- Input khusus Kamera -->
           <input type="file" id="inputKameraKinerja" accept="image/*" capture="environment" class="hidden" onchange="prosesGambar(this, 'KINERJA')" />
-          <!-- Input khusus Galeri -->
           <input type="file" id="inputGaleriKinerja" accept="image/*" class="hidden" onchange="prosesGambar(this, 'KINERJA')" />
         </div>
         <button class="btn btn-primary" onclick="kirimLaporanKinerja()">Kirim Laporan Sekarang</button>
@@ -560,6 +615,7 @@
 
   let currentUser = null;
   let sysConfig = {};
+  let pamongListCache = [];
   let currentCoords = { lat: null, lng: null };
   let tipePresensiAktif = "MASUK";
   let base64Presensi = "";
@@ -675,6 +731,38 @@
     }
   }
 
+  // PREVIEW FOTO & SAPAAN OTOMATIS SAAT PAMONG MEMILIH NAMA DI HALAMAN LOGIN
+  function previewPamongLogin() {
+    const idPamong = document.getElementById("loginSelectPamong").value;
+    const avatarBox = document.getElementById("loginAvatarBox");
+    const avatarRing = document.getElementById("loginAvatarRing");
+    const badge = document.getElementById("loginPreviewBadge");
+
+    avatarRing.classList.remove("pop");
+    void avatarRing.offsetWidth; // Trigger reflow agar animasi pop ulang
+    avatarRing.classList.add("pop");
+
+    const pamong = pamongListCache.find(p => String(p.id_pamong) === String(idPamong));
+    if (!pamong) {
+      avatarBox.innerHTML = "EG";
+      badge.classList.add("hidden");
+      return;
+    }
+
+    const inisial = (pamong.nama || "EG").split(" ").map(w => w[0]).slice(0, 2).join("");
+    if (pamong.foto_url && pamong.foto_url.trim() !== "") {
+      avatarBox.innerHTML = `<img src="${pamong.foto_url}" alt="${pamong.nama}" onerror="this.parentElement.innerText='${inisial}'">`;
+    } else {
+      avatarBox.innerHTML = inisial;
+    }
+
+    badge.innerText = `👋 Sugeng rawuh, ${pamong.nama}`;
+    badge.classList.remove("hidden");
+
+    // Otomatis fokuskan kursor ke kolom PIN biar praktis
+    document.getElementById("loginPin").focus();
+  }
+
   // LOGIN & LOGOUT
   async function muatDaftarLogin() {
     document.getElementById("loginScreen").classList.remove("hidden");
@@ -684,10 +772,11 @@
       const json = await res.json();
       if (json.status === "success") {
         sysConfig = json.config;
+        pamongListCache = json.pamong || [];
         updateStatusJarakHeader();
         const sel = document.getElementById("loginSelectPamong");
         sel.innerHTML = '<option value="">-- Pilih Nama Anda --</option>';
-        json.pamong.forEach(p => {
+        pamongListCache.forEach(p => {
           sel.innerHTML += `<option value="${p.id_pamong}">${p.nama} (${p.jabatan})</option>`;
         });
       }
@@ -755,12 +844,13 @@
 
       if (initJson.status === "success") {
         sysConfig = initJson.config;
+        pamongListCache = initJson.pamong || [];
         updateStatusJarakHeader();
         document.getElementById("cfgJamMasuk").value = sysConfig.JAM_MASUK_MAKS || "07:30";
         document.getElementById("cfgJamPulang").value = sysConfig.JAM_PULANG_MIN || "15:30";
         document.getElementById("cfgRadius").value = sysConfig.RADIUS_MAKS_METER || "150";
 
-        const me = (initJson.pamong || []).find(p => String(p.id_pamong) === String(currentUser.id_pamong));
+        const me = pamongListCache.find(p => String(p.id_pamong) === String(currentUser.id_pamong));
         if (me) {
           currentUser.foto_url = me.foto_url || "";
           localStorage.setItem("epamong_v2_user", JSON.stringify(currentUser));
@@ -823,7 +913,6 @@
       const hashArray = Array.from(new Uint8Array(hashBuffer));
       return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
     } catch (e) {
-      // Fallback jika browser tidak mendukung WebCrypto (misal non-HTTPS lokal)
       return `FALLBACK_${file.name}_${file.size}_${file.lastModified}`;
     }
   }
@@ -841,7 +930,6 @@
     const list = getRiwayatHashLokal();
     if (!list.includes(hash)) {
       list.push(hash);
-      // Simpan maksimal 300 riwayat terakhir di HP
       if (list.length > 300) list.shift();
       localStorage.setItem("epamong_uploaded_hashes", JSON.stringify(list));
     }
