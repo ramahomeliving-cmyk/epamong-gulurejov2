@@ -983,7 +983,6 @@
     document.getElementById("hdrJabatanUser").innerText = `${currentUser.jabatan} • ${currentUser.wilayah}`;
     renderHeaderAvatar(currentUser.foto_url);
 
-    // Tampilkan tab eksklusif sesuai role
     const role = String(currentUser.role || "PAMONG").toUpperCase();
     if (role === "LURAH") {
       document.getElementById("nav-tabLurah").classList.remove("hidden");
@@ -1029,7 +1028,6 @@
         const lockBox = document.getElementById("infoKunciPresensiMasuk");
         const btnMasuk = document.getElementById("btnPresensiMasuk");
 
-        // Reset kondisi awal tombol & info penguncian
         lockBox.classList.add("hidden");
         btnMasuk.disabled = false;
         btnMasuk.style.opacity = "1";
@@ -1048,10 +1046,12 @@
           if (p.lock_presensi_masuk) {
             btnMasuk.disabled = true;
             btnMasuk.style.opacity = "0.5";
-            lockBox.innerText = `🔒 Tombol Presensi Masuk dikunci karena laporan ${p.status_masuk} telah dikirim sebelum batas jam masuk (${sysConfig.JAM_MASUK_MAKS || "07:30"}).`;
+            const catatanPulang = p.izin_kategori === "DINAS_LUAR"
+              ? " Tombol Presensi Pulang tetap aktif untuk presensi pulang kantor."
+              : "";
+            lockBox.innerText = `🔒 Tombol Presensi Masuk dikunci karena laporan ${p.status_masuk} telah dikirim sebelum batas jam masuk (${sysConfig.JAM_MASUK_MAKS || "07:30"}).${catatanPulang}`;
             lockBox.classList.remove("hidden");
           } else if (!p.izin_approval_status) {
-            // Sudah presensi fisik normal
             btnMasuk.disabled = true;
             btnMasuk.style.opacity = "0.5";
           }
@@ -1449,7 +1449,10 @@
         document.getElementById("rkSkorPulang").innerText = `Skor Pulang: ${r.skor_pulang}%` + (r.pulang_cepat > 0 ? ` (${r.pulang_cepat}x cepat)` : "");
 
         document.getElementById("rkSkorPresTotal").innerText = `${r.skor_presensi}%`;
-        document.getElementById("rkKetPres").innerText = `Masuk ${r.skor_masuk}% + Pulang ${r.skor_pulang}%` + (r.izin_dinas_luar > 0 ? ` (+${r.izin_dinas_luar} DL/Izin ACC)` : "");
+        const ketExtra = [];
+        if (r.dl_masuk > 0) ketExtra.push(`${r.dl_masuk} DL`);
+        if (r.izin_sakit > 0) ketExtra.push(`${r.izin_sakit} Izin/Sakit`);
+        document.getElementById("rkKetPres").innerText = `Masuk ${r.skor_masuk}% + Pulang ${r.skor_pulang}%` + (ketExtra.length ? ` (+${ketExtra.join(", ")})` : "");
 
         document.getElementById("rkFoto").innerText = `${r.capaian_foto} / ${r.target_foto} foto`;
         document.getElementById("rkSkorKin").innerText = `Skor Kinerja: ${r.skor_kinerja}%`;
@@ -1574,7 +1577,7 @@
   }
 
   // ============================================================================
-  // CETAK PDF A4 (DIPAKAI OLEH PALAPA & ADMIN)
+  // CETAK PDF A4 (OPSI A: DINAS LUAR HANYA ISI MASUK; PULANG TETAP "-" JIKA BELUM PRESENSI PULANG)
   // ============================================================================
   function gabungkanKehadiranUntukCetak(d) {
     const mapTanggal = new Map();
@@ -1594,18 +1597,19 @@
       const st = String(k.status || "APPROVED").toUpperCase();
       if (st === "APPROVED" && (kat === "DINAS_LUAR" || kat === "IZIN" || kat === "SAKIT")) {
         const labelKat = kat.replace("_", " ");
+        const isFullDay = (kat === "IZIN" || kat === "SAKIT");
+
         if (!mapTanggal.has(k.tanggal)) {
           mapTanggal.set(k.tanggal, {
             tanggal: k.tanggal,
             jam_masuk: k.waktu || "-",
             status_masuk: labelKat,
             jam_pulang: "-",
-            status_pulang: labelKat
+            status_pulang: isFullDay ? labelKat : "-"
           });
         } else {
           const existing = mapTanggal.get(k.tanggal);
-          if (!existing.jam_pulang || existing.jam_pulang === "-") {
-            existing.jam_pulang = k.waktu || "-";
+          if (isFullDay && (!existing.jam_pulang || existing.jam_pulang === "-")) {
             existing.status_pulang = labelKat;
           }
         }
@@ -1655,11 +1659,13 @@
 
     const ketMasukExtra = [];
     if (r.terlambat_masuk > 0) ketMasukExtra.push(`Terlambat: ${r.terlambat_masuk}x`);
-    if (r.izin_dinas_luar > 0) ketMasukExtra.push(`DL/Izin ACC: ${r.izin_dinas_luar}x`);
+    if (r.dl_masuk > 0) ketMasukExtra.push(`Dinas Luar: ${r.dl_masuk}x`);
+    if (r.izin_sakit > 0) ketMasukExtra.push(`Izin/Sakit: ${r.izin_sakit}x`);
     const teksDetailMasuk = `${r.masuk_sah} dari ${r.target_hari} hari kerja` + (ketMasukExtra.length ? ` (${ketMasukExtra.join(", ")})` : "");
 
     const ketPulangExtra = [];
     if (r.pulang_cepat > 0) ketPulangExtra.push(`Pulang Cepat: ${r.pulang_cepat}x`);
+    if (r.izin_sakit > 0) ketPulangExtra.push(`Izin/Sakit: ${r.izin_sakit}x`);
     const teksDetailPulang = `${r.pulang_sah} dari ${r.target_hari} hari kerja` + (ketPulangExtra.length ? ` (${ketPulangExtra.join(", ")})` : "");
 
     const printEl = document.getElementById("printArea");
@@ -1695,7 +1701,7 @@
       <b>C. RINGKASAN PERHITUNGAN TUNJANGAN KINERJA</b>
       <table class="p-table">
         <tr>
-          <td style="width:45%;">Presensi Masuk Tepat Waktu + Dinas Luar</td>
+          <td style="width:45%;">Presensi Masuk Tepat Waktu + Dinas Luar / Izin</td>
           <td>${teksDetailMasuk}</td>
         </tr>
         <tr>
@@ -1703,7 +1709,7 @@
           <td>${r.skor_masuk}%</td>
         </tr>
         <tr>
-          <td>Presensi Pulang Tepat Waktu + Dinas Luar</td>
+          <td>Presensi Pulang Tepat Waktu + Izin / Sakit</td>
           <td>${teksDetailPulang}</td>
         </tr>
         <tr>
