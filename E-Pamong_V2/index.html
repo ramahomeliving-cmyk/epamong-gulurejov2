@@ -78,15 +78,10 @@
     }
     .login-banner {
       background: linear-gradient(135deg, #0b3d26 0%, #198754 100%);
-      height: 92px;
-      position: relative;
-      display: flex;
-      justify-content: center;
+      height: 92px; position: relative; display: flex; justify-content: center;
     }
     .login-banner::after {
-      content: "";
-      position: absolute;
-      inset: 0;
+      content: ""; position: absolute; inset: 0;
       background-image: radial-gradient(rgba(255,255,255,0.12) 1px, transparent 1px);
       background-size: 14px 14px;
     }
@@ -105,10 +100,7 @@
       display: flex; align-items: center; justify-content: center;
       font-size: 26px; font-weight: 800; overflow: hidden;
     }
-    .login-logo img {
-      width: 100%; height: 100%; object-fit: cover; display: block;
-      animation: fadeInScale 0.28s ease-out;
-    }
+    .login-logo img { width: 100%; height: 100%; object-fit: cover; display: block; animation: fadeInScale 0.28s ease-out; }
     @keyframes fadeInScale {
       from { opacity: 0; transform: scale(0.88); }
       to { opacity: 1; transform: scale(1); }
@@ -117,10 +109,8 @@
     .login-preview-pill {
       display: inline-flex; align-items: center; gap: 6px;
       background: var(--primary-soft); color: var(--primary);
-      border: 1px solid #bbf7d0;
-      padding: 5px 12px; border-radius: 999px;
-      font-size: 11px; font-weight: 700;
-      margin: 8px auto 0;
+      border: 1px solid #bbf7d0; padding: 5px 12px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; margin: 8px auto 0;
       animation: fadeInScale 0.25s ease-out;
     }
 
@@ -146,18 +136,18 @@
     .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
     .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 9px; width: auto; }
     .btn-danger-sm { background: #fee2e2; color: #b91c1c; border: none; padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+    .btn-acc-sm { background: #dcfce7; color: #15803d; border: none; padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
 
-    /* KOTAK PERINGATAN MERAH DI LUAR RADIUS */
+    /* KOTAK PERINGATAN */
     .alert-radius-box {
-      background: #3b1818;
-      border: 1px solid #7f1d1d;
-      color: #fca5a5;
-      padding: 13px 15px;
-      border-radius: 14px;
-      font-size: 13px;
-      font-weight: 600;
-      line-height: 1.45;
-      margin-bottom: 12px;
+      background: #3b1818; border: 1px solid #7f1d1d; color: #fca5a5;
+      padding: 13px 15px; border-radius: 14px; font-size: 13px; font-weight: 600;
+      line-height: 1.45; margin-bottom: 12px;
+    }
+    .lock-info-box {
+      background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af;
+      padding: 10px 12px; border-radius: 12px; font-size: 12px; font-weight: 600;
+      margin-bottom: 10px; line-height: 1.4;
     }
 
     /* STATUS GRID */
@@ -201,7 +191,7 @@
       border-bottom: 1px solid var(--border);
     }
     .list-item:last-child { border-bottom: none; padding-bottom: 0; }
-    .thumb { width: 54px; height: 54px; border-radius: 11px; object-fit: cover; background: #e2e8f0; flex-shrink: 0; }
+    .thumb { width: 54px; height: 54px; border-radius: 11px; object-fit: cover; background: #e2e8f0; flex-shrink: 0; cursor: pointer; }
     .mini-avatar {
       width: 36px; height: 36px; border-radius: 10px; background: var(--primary-soft); color: var(--primary);
       display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px;
@@ -232,7 +222,7 @@
     .tab-pane.active { display: block; }
     .hidden { display: none !important; }
 
-    /* MODAL & TOAST */
+    /* MODAL & LOADER */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 60;
       display: flex; align-items: flex-end; justify-content: center;
@@ -253,13 +243,10 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* AREA CETAK A4 (KHUSUS ADMIN) */
+    /* AREA CETAK A4 (PALAPA & ADMIN) */
     #printArea { display: none; }
     @media print {
-      @page {
-        size: A4 portrait;
-        margin: 14mm 15mm;
-      }
+      @page { size: A4 portrait; margin: 14mm 15mm; }
       body { background: #fff; padding: 0; }
       #appShell, #loginScreen, .modal-backdrop, .loader-overlay { display: none !important; }
       #printArea { display: block !important; color: #000; font-family: 'Times New Roman', serif; font-size: 11pt; }
@@ -289,7 +276,7 @@
   <div id="loaderText" style="font-size:13px;font-weight:700;color:#0f5132;">Memuat sistem...</div>
 </div>
 
-<!-- 1. LAYAR LOGIN SEKALI JALAN (DENGAN PREVIEW FOTO PAMONG) -->
+<!-- 1. LAYAR LOGIN DENGAN DEVICE BINDING & SESSION TOKEN -->
 <div id="loginScreen" class="login-wrap hidden">
   <div class="login-card">
     <div class="login-banner">
@@ -318,8 +305,8 @@
         <input type="password" id="loginPin" inputmode="numeric" maxlength="6" placeholder="Masukkan PIN Anda" onkeydown="if(event.key==='Enter') prosesLogin()" />
       </div>
       <button class="btn btn-primary" onclick="prosesLogin()">Masuk ke Aplikasi</button>
-      <p style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px;">
-        Perangkat akan mengingat akun Anda secara otomatis setelah masuk.
+      <p id="loginDeviceHint" style="text-align:center;font-size:11px;color:var(--muted);margin-top:14px;">
+        Keamanan Perangkat: Maksimal terikat 1 HP dan 1 PC/Laptop per akun.
       </p>
     </div>
   </div>
@@ -369,6 +356,8 @@
           </div>
         </div>
 
+        <div id="infoKunciPresensiMasuk" class="lock-info-box hidden"></div>
+
         <div id="boxTombolPresensi" style="display:grid;gap:10px;">
           <button id="btnPresensiMasuk" class="btn btn-success" onclick="bukaModalPresensi('MASUK')">
             📸 PRESENSI MASUK SEKARANG
@@ -402,9 +391,9 @@
           <label>Jenis Laporan</label>
           <select id="kinKategori">
             <option value="KINERJA">📌 Kinerja Harian / Pelayanan Lapangan</option>
-            <option value="DINAS_LUAR">🚗 Dinas Luar / Rapat Koordinasi</option>
-            <option value="IZIN">📝 Izin Tidak Masuk Kerja</option>
-            <option value="SAKIT">🏥 Sakit (Lampirkan Surat/Keterangan)</option>
+            <option value="DINAS_LUAR">🚗 Dinas Luar / Rapat Koordinasi (Perlu ACC Lurah)</option>
+            <option value="IZIN">📝 Izin Tidak Masuk Kerja (Perlu ACC Lurah)</option>
+            <option value="SAKIT">🏥 Sakit / Surat Keterangan (Perlu ACC Lurah)</option>
           </select>
         </div>
         <div class="form-group">
@@ -465,7 +454,7 @@
       </div>
     </section>
 
-    <!-- TAB 4: REKAP BULANAN (RINGKASAN CAPAIAN PAMONG) -->
+    <!-- TAB 4: REKAP BULANAN PRIBADI -->
     <section id="tabRekap" class="tab-pane">
       <div class="card">
         <div class="card-title"><span>Rekap Capaian Bulanan</span></div>
@@ -509,7 +498,44 @@
       </div>
     </section>
 
-    <!-- TAB 5: PANEL ADMIN (KHUSUS ROLE ADMIN - CETAK TERPUSAT DI SINI) -->
+    <!-- TAB EKSKLUSIF ROLE: LURAH (ACC / TOLAK IZIN, SAKIT, DINAS LUAR) -->
+    <section id="tabLurah" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>Persetujuan Izin / Sakit / Dinas Luar</span>
+          <button class="btn btn-outline btn-sm" onclick="muatPengajuanLurah()">Segarkan</button>
+        </div>
+        <div id="lurahPendingList">
+          <p style="font-size:12px;color:var(--muted);text-align:center;">Memuat pengajuan...</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Riwayat Keputusan Lurah</span></div>
+        <div id="lurahRiwayatList" style="max-height:340px;overflow-y:auto;">
+          <p style="font-size:12px;color:var(--muted);text-align:center;">Belum ada riwayat keputusan.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB EKSKLUSIF ROLE: PALAPA (REKAP & CETAK PDF A4 TANPA PENGATURAN ADMIN) -->
+    <section id="tabPalapa" class="tab-pane">
+      <div class="card">
+        <div class="card-title"><span>Rekap & Cetak Laporan Pamong (Palapa)</span></div>
+        <div class="form-group">
+          <label>Pilih Bulan Rekap</label>
+          <div style="display:flex;gap:8px;">
+            <input type="month" id="palapaFilterBulan" />
+            <button class="btn btn-primary btn-sm" onclick="muatRekapSemuaPalapa()">Tampilkan</button>
+          </div>
+        </div>
+        <div id="palapaRekapList">
+          <p style="font-size:12px;color:var(--muted);">Pilih bulan lalu klik Tampilkan untuk melihat rekap & mencetak laporan PDF A4 seluruh pamong.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB PANEL ADMIN (KHUSUS ROLE ADMIN / ADMIN_ONLY) -->
     <section id="tabAdmin" class="tab-pane">
       <div class="card">
         <div class="card-title"><span>Rekap & Cetak Laporan Pamong</span></div>
@@ -532,6 +558,17 @@
           <span id="badgeJumlahLaporanAdmin" class="badge bg-amber">0</span>
         </div>
         <div id="adminDaftarLaporanList" style="max-height:360px;overflow-y:auto;"></div>
+      </div>
+
+      <!-- MANAJEMEN IKATAN PERANGKAT (DEVICE BINDING) -->
+      <div class="card">
+        <div class="card-title">
+          <span>Ikatan Perangkat Pamong (Maks 1 HP & 1 PC)</span>
+          <button class="btn btn-outline btn-sm" onclick="muatPerangkatAdmin()">Muat</button>
+        </div>
+        <div id="adminDeviceList" style="max-height:300px;overflow-y:auto;">
+          <p style="font-size:12px;color:var(--muted);">Klik Muat untuk melihat & mereset ikatan perangkat pamong.</p>
+        </div>
       </div>
 
       <div class="card">
@@ -571,7 +608,15 @@
       <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
       <span>Rekap</span>
     </button>
-    <button class="nav-btn hidden" id="nav-tabAdmin" onclick="pindahTab('tabAdmin')">
+    <button class="nav-btn hidden" id="nav-tabLurah" onclick="pindahTab('tabLurah');muatPengajuanLurah();">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      <span>Lurah</span>
+    </button>
+    <button class="nav-btn hidden" id="nav-tabPalapa" onclick="pindahTab('tabPalapa')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+      <span>Palapa</span>
+    </button>
+    <button class="nav-btn hidden" id="nav-tabAdmin" onclick="pindahTab('tabAdmin');muatPerangkatAdmin();">
       <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
       <span>Admin</span>
     </button>
@@ -587,7 +632,6 @@
     </div>
     <p id="modalGpsInfo" style="font-size:12px;color:var(--primary);margin-bottom:12px;font-weight:700;">Menghitung jarak dari Kalurahan...</p>
 
-    <!-- KOTAK PERINGATAN MERAH (HANYA MUNCUL JIKA DI LUAR RADIUS) -->
     <div id="modalRadiusAlert" class="alert-radius-box hidden"></div>
 
     <div id="liveCamContainer" class="live-cam-frame">
@@ -619,6 +663,7 @@
   const API_URL = window.location.hostname.includes("script.google") ? window.location.href.split("?")[0] : FALLBACK_API_URL;
 
   let currentUser = null;
+  let sessionToken = "";
   let sysConfig = {};
   let pamongListCache = [];
   let currentCoords = { lat: null, lng: null };
@@ -629,6 +674,73 @@
   let activeCameraStream = null;
   let isLiveCameraReady = false;
 
+  // ============================================================================
+  // DEVICE BINDING FINGERPRINT & SESSION TOKEN HELPERS
+  // ============================================================================
+  function getOrCreateDeviceIdentity() {
+    let devId = localStorage.getItem("epamong_v3_device_id");
+    if (!devId) {
+      devId = "DEV-" + ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g, c =>
+        (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)
+      );
+      localStorage.setItem("epamong_v3_device_id", devId);
+    }
+
+    const ua = navigator.userAgent || "";
+    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua) ||
+                     (navigator.maxTouchPoints > 1 && window.innerWidth <= 900);
+    const deviceType = isMobile ? "MOBILE" : "DESKTOP";
+
+    let osName = isMobile ? "HP" : "PC/Laptop";
+    if (/Android/i.test(ua)) osName = "Android";
+    else if (/iPhone|iPad/i.test(ua)) osName = "iOS";
+    else if (/Windows/i.test(ua)) osName = "Windows PC";
+    else if (/Mac/i.test(ua)) osName = "Mac";
+    else if (/Linux/i.test(ua)) osName = "Linux PC";
+
+    return {
+      device_id: devId,
+      device_type: deviceType,
+      device_label: `${osName} (${deviceType})`
+    };
+  }
+
+  function handleAuthExpired(json) {
+    if (json && json.auth_expired) {
+      alert(json.message || "Sesi login telah berakhir. Silakan masuk kembali.");
+      localStorage.removeItem("epamong_v3_user");
+      localStorage.removeItem("epamong_v3_token");
+      location.reload();
+      return true;
+    }
+    return false;
+  }
+
+  async function apiGet(action, params = {}) {
+    const query = new URLSearchParams({
+      action: action,
+      token: sessionToken,
+      ...params
+    });
+    const res = await fetch(`${API_URL}?${query.toString()}`);
+    const json = await res.json();
+    if (handleAuthExpired(json)) throw new Error("AUTH_EXPIRED");
+    return json;
+  }
+
+  async function apiPost(payload) {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        ...payload,
+        session_token: sessionToken
+      })
+    });
+    const json = await res.json();
+    if (handleAuthExpired(json)) throw new Error("AUTH_EXPIRED");
+    return json;
+  }
+
   window.addEventListener("DOMContentLoaded", () => {
     jalankanJam();
     ambilLokasiGPS();
@@ -636,10 +748,13 @@
     const ym = now.toISOString().slice(0, 7);
     document.getElementById("filterBulanRekap").value = ym;
     document.getElementById("adminFilterBulan").value = ym;
+    document.getElementById("palapaFilterBulan").value = ym;
 
-    const saved = localStorage.getItem("epamong_v2_user");
-    if (saved) {
-      currentUser = JSON.parse(saved);
+    const savedUser = localStorage.getItem("epamong_v3_user");
+    const savedToken = localStorage.getItem("epamong_v3_token");
+    if (savedUser && savedToken) {
+      currentUser = JSON.parse(savedUser);
+      sessionToken = savedToken;
       tampilkanDashboard();
     } else {
       muatDaftarLogin();
@@ -661,7 +776,6 @@
     }, 1000);
   }
 
-  // FORMAT TANGGAL INDONESIA: "2026-12-06" -> "06-12-2026"
   function formatTanggalIndo(tglStr) {
     if (!tglStr) return "-";
     const clean = String(tglStr).trim();
@@ -672,7 +786,6 @@
     return clean;
   }
 
-  // FORMAT PERIODE BULAN: "2026-12" -> "Desember 2026"
   function formatBulanIndonesia(ymStr) {
     if (!ymStr || !ymStr.includes("-")) return ymStr || "-";
     const namaBulan = [
@@ -681,9 +794,7 @@
     ];
     const [tahun, bulanAngka] = ymStr.split("-");
     const idx = parseInt(bulanAngka, 10) - 1;
-    if (idx >= 0 && idx < 12) {
-      return `${namaBulan[idx]} ${tahun}`;
-    }
+    if (idx >= 0 && idx < 12) return `${namaBulan[idx]} ${tahun}`;
     return ymStr;
   }
 
@@ -762,7 +873,6 @@
     }
   }
 
-  // PREVIEW FOTO & SAPAAN OTOMATIS SAAT PAMONG MEMILIH NAMA DI HALAMAN LOGIN
   function previewPamongLogin() {
     const idPamong = document.getElementById("loginSelectPamong").value;
     const avatarBox = document.getElementById("loginAvatarBox");
@@ -789,21 +899,22 @@
 
     badge.innerText = `👋 Sugeng rawuh, ${pamong.nama}`;
     badge.classList.remove("hidden");
-
     document.getElementById("loginPin").focus();
   }
 
   // LOGIN & LOGOUT
   async function muatDaftarLogin() {
     document.getElementById("loginScreen").classList.remove("hidden");
+    const dev = getOrCreateDeviceIdentity();
+    document.getElementById("loginDeviceHint").innerText =
+      `Perangkat ini terdeteksi sebagai ${dev.device_label}. Akun non-Admin dibatasi maks 1 HP & 1 PC/Laptop.`;
+
     showLoader("Memuat daftar pamong...");
     try {
-      const res = await fetch(`${API_URL}?action=init`);
+      const res = await fetch(`${API_URL}?action=public_login_list`);
       const json = await res.json();
       if (json.status === "success") {
-        sysConfig = json.config;
         pamongListCache = json.pamong || [];
-        updateStatusJarakHeader();
         const sel = document.getElementById("loginSelectPamong");
         sel.innerHTML = '<option value="">-- Pilih Nama Anda --</option>';
         pamongListCache.forEach(p => {
@@ -821,16 +932,26 @@
     const pin = document.getElementById("loginPin").value;
     if (!id_pamong || !pin) return alert("Pilih nama dan masukkan PIN terlebih dahulu!");
 
-    showLoader("Memverifikasi PIN...");
+    const devInfo = getOrCreateDeviceIdentity();
+    showLoader("Memverifikasi PIN & perangkat...");
     try {
       const res = await fetch(API_URL, {
         method: "POST",
-        body: JSON.stringify({ action: "login", id_pamong, pin })
+        body: JSON.stringify({
+          action: "login",
+          id_pamong,
+          pin,
+          device_id: devInfo.device_id,
+          device_type: devInfo.device_type,
+          device_label: devInfo.device_label
+        })
       });
       const json = await res.json();
       if (json.status === "success") {
         currentUser = json.user;
-        localStorage.setItem("epamong_v2_user", JSON.stringify(currentUser));
+        sessionToken = json.session_token;
+        localStorage.setItem("epamong_v3_user", JSON.stringify(currentUser));
+        localStorage.setItem("epamong_v3_token", sessionToken);
         document.getElementById("loginScreen").classList.add("hidden");
         tampilkanDashboard();
       } else {
@@ -842,35 +963,49 @@
     hideLoader();
   }
 
-  function logoutAkun() {
+  async function logoutAkun() {
     if (!confirm("Keluar dari akun ini?")) return;
-    localStorage.removeItem("epamong_v2_user");
+    try {
+      await fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "logout", session_token: sessionToken })
+      });
+    } catch (e) {}
+    localStorage.removeItem("epamong_v3_user");
+    localStorage.removeItem("epamong_v3_token");
     location.reload();
   }
 
-  // DASHBOARD UTAMA
+  // DASHBOARD UTAMA & SINKRONISASI PRESENSI BERANDA
   async function tampilkanDashboard() {
     document.getElementById("appShell").classList.remove("hidden");
     document.getElementById("hdrNamaUser").innerText = currentUser.nama;
     document.getElementById("hdrJabatanUser").innerText = `${currentUser.jabatan} • ${currentUser.wilayah}`;
     renderHeaderAvatar(currentUser.foto_url);
 
-    if (currentUser.role === "ADMIN" || currentUser.role === "ADMIN_ONLY") {
-      document.getElementById("nav-tabAdmin").classList.remove("hidden");
+    // Tampilkan tab eksklusif sesuai role
+    const role = String(currentUser.role || "PAMONG").toUpperCase();
+    if (role === "LURAH") {
+      document.getElementById("nav-tabLurah").classList.remove("hidden");
     }
-    if (currentUser.role === "ADMIN_ONLY") {
+    if (role === "PALAPA") {
+      document.getElementById("nav-tabPalapa").classList.remove("hidden");
+    }
+    if (role === "ADMIN" || role === "ADMIN_ONLY") {
+      document.getElementById("nav-tabAdmin").classList.remove("hidden");
+      document.getElementById("nav-tabLurah").classList.remove("hidden");
+    }
+    if (role === "ADMIN_ONLY") {
       document.getElementById("boxTombolPresensi").classList.add("hidden");
       document.getElementById("infoAdminOnly").classList.remove("hidden");
     }
 
     showLoader("Memuat data hari ini...");
     try {
-      const [resInit, resDash] = await Promise.all([
-        fetch(`${API_URL}?action=init`),
-        fetch(`${API_URL}?action=dashboard_user&id_pamong=${currentUser.id_pamong}`)
+      const [initJson, dashJson] = await Promise.all([
+        apiGet("init"),
+        apiGet("dashboard_user", { id_pamong: currentUser.id_pamong })
       ]);
-      const initJson = await resInit.json();
-      const dashJson = await resDash.json();
 
       if (initJson.status === "success") {
         sysConfig = initJson.config;
@@ -883,7 +1018,7 @@
         const me = pamongListCache.find(p => String(p.id_pamong) === String(currentUser.id_pamong));
         if (me) {
           currentUser.foto_url = me.foto_url || "";
-          localStorage.setItem("epamong_v2_user", JSON.stringify(currentUser));
+          localStorage.setItem("epamong_v3_user", JSON.stringify(currentUser));
           renderHeaderAvatar(currentUser.foto_url);
         }
       }
@@ -891,13 +1026,37 @@
       if (dashJson.status === "success") {
         document.getElementById("badgeTanggal").innerText = formatTanggalIndo(dashJson.today);
         const p = dashJson.presensiHariIni;
+        const lockBox = document.getElementById("infoKunciPresensiMasuk");
+        const btnMasuk = document.getElementById("btnPresensiMasuk");
+
+        // Reset kondisi awal tombol & info penguncian
+        lockBox.classList.add("hidden");
+        btnMasuk.disabled = false;
+        btnMasuk.style.opacity = "1";
+
         if (p && p.jam_masuk) {
           document.getElementById("valJamMasuk").innerText = p.jam_masuk;
           document.getElementById("valStatMasuk").innerText = p.status_masuk;
-          document.getElementById("valStatMasuk").style.color = "#16a34a";
-          document.getElementById("btnPresensiMasuk").disabled = true;
-          document.getElementById("btnPresensiMasuk").style.opacity = "0.5";
+
+          if (p.izin_approval_status) {
+            document.getElementById("valStatMasuk").style.color =
+              p.izin_approval_status === "APPROVED" ? "#16a34a" : "#d97706";
+          } else {
+            document.getElementById("valStatMasuk").style.color = "#16a34a";
+          }
+
+          if (p.lock_presensi_masuk) {
+            btnMasuk.disabled = true;
+            btnMasuk.style.opacity = "0.5";
+            lockBox.innerText = `🔒 Tombol Presensi Masuk dikunci karena laporan ${p.status_masuk} telah dikirim sebelum batas jam masuk (${sysConfig.JAM_MASUK_MAKS || "07:30"}).`;
+            lockBox.classList.remove("hidden");
+          } else if (!p.izin_approval_status) {
+            // Sudah presensi fisik normal
+            btnMasuk.disabled = true;
+            btnMasuk.style.opacity = "0.5";
+          }
         }
+
         if (p && p.jam_pulang) {
           document.getElementById("valJamPulang").innerText = p.jam_pulang;
           document.getElementById("valStatPulang").innerText = p.status_pulang;
@@ -908,16 +1067,25 @@
 
         const listEl = document.getElementById("listKinerjaHariIni");
         if (dashJson.kinerjaHariIni && dashJson.kinerjaHariIni.length > 0) {
-          listEl.innerHTML = dashJson.kinerjaHariIni.map(item => `
-            <div class="list-item">
-              <img src="${item.foto_url}" class="thumb" onerror="this.style.display='none'" />
-              <div style="flex:1;">
-                <span class="badge bg-blue">${item.kategori}</span>
-                <span style="font-size:11px;color:var(--muted);margin-left:6px;">${item.waktu}</span>
-                <div style="font-size:13px;font-weight:600;margin-top:4px;">${item.uraian}</div>
+          listEl.innerHTML = dashJson.kinerjaHariIni.map(item => {
+            let stBadge = "";
+            if (item.kategori === "IZIN" || item.kategori === "SAKIT" || item.kategori === "DINAS_LUAR") {
+              if (item.status === "APPROVED") stBadge = '<span class="badge bg-green" style="margin-left:4px;">ACC Lurah</span>';
+              else if (item.status === "REJECTED") stBadge = '<span class="badge bg-red" style="margin-left:4px;">Ditolak Lurah</span>';
+              else stBadge = '<span class="badge bg-amber" style="margin-left:4px;">Menunggu ACC</span>';
+            }
+            return `
+              <div class="list-item">
+                <img src="${item.foto_url}" class="thumb" onerror="this.style.display='none'" />
+                <div style="flex:1;">
+                  <span class="badge bg-blue">${item.kategori.replace("_", " ")}</span>
+                  ${stBadge}
+                  <span style="font-size:11px;color:var(--muted);margin-left:6px;">${item.waktu}</span>
+                  <div style="font-size:13px;font-weight:600;margin-top:4px;">${item.uraian}</div>
+                </div>
               </div>
-            </div>
-          `).join("");
+            `;
+          }).join("");
         } else {
           listEl.innerHTML = '<p style="font-size:12px;color:var(--muted);text-align:center;padding:12px 0;">Belum ada laporan kegiatan hari ini.</p>';
         }
@@ -935,7 +1103,7 @@
     document.getElementById("nav-" + tabId).classList.add("active");
   }
 
-  // HITUNG SIDIK JARI DIGITAL (SHA-256 HASH) FILE GAMBAR DI BROWSER
+  // SIDIK JARI DIGITAL (SHA-256 HASH) FILE GAMBAR
   async function hitungHashFile(file) {
     try {
       const buffer = await file.arrayBuffer();
@@ -965,7 +1133,6 @@
     }
   }
 
-  // KOMPRESI FOTO & CEK ANTI-DUPLIKAT
   async function prosesGambar(input, target) {
     const file = input.files[0];
     if (!file) return;
@@ -1136,9 +1303,7 @@
   async function kirimPresensi() {
     const jarak = getJarakKeKantorMeter();
     const radiusMaks = parseFloat(sysConfig.RADIUS_MAKS_METER || 150);
-    if (jarak !== null && jarak > radiusMaks) {
-      return;
-    }
+    if (jarak !== null && jarak > radiusMaks) return;
 
     if (isLiveCameraReady) {
       const hasilJepret = jepretFrameKotakSelfie();
@@ -1151,20 +1316,15 @@
 
     showLoader("Mengambil foto & mengirim presensi...");
     try {
-      const res = await fetch(API_URL, {
-        method: "POST",
-        body: JSON.stringify({
-          action: "presensi",
-          tipe: tipePresensiAktif,
-          id_pamong: currentUser.id_pamong,
-          nama: currentUser.nama,
-          jabatan: currentUser.jabatan,
-          lat: currentCoords.lat,
-          lng: currentCoords.lng,
-          foto_base64: base64Presensi
-        })
+      const json = await apiPost({
+        action: "presensi",
+        tipe: tipePresensiAktif,
+        nama: currentUser.nama,
+        jabatan: currentUser.jabatan,
+        lat: currentCoords.lat,
+        lng: currentCoords.lng,
+        foto_base64: base64Presensi
       });
-      const json = await res.json();
       hideLoader();
       if (json.status === "success") {
         alert(json.message);
@@ -1177,7 +1337,7 @@
       }
     } catch (e) {
       hideLoader();
-      alert("Gagal mengirim presensi. Periksa koneksi internet.");
+      if (e.message !== "AUTH_EXPIRED") alert("Gagal mengirim presensi. Periksa koneksi internet.");
     }
   }
 
@@ -1189,22 +1349,17 @@
 
     showLoader("Memeriksa foto & mengunggah laporan...");
     try {
-      const res = await fetch(API_URL, {
-        method: "POST",
-        body: JSON.stringify({
-          action: "lapor_kinerja",
-          id_pamong: currentUser.id_pamong,
-          nama: currentUser.nama,
-          jabatan: currentUser.jabatan,
-          kategori,
-          uraian,
-          lat: currentCoords.lat,
-          lng: currentCoords.lng,
-          foto_base64: base64Kinerja,
-          foto_hash: hashFotoKinerjaAktif
-        })
+      const json = await apiPost({
+        action: "lapor_kinerja",
+        nama: currentUser.nama,
+        jabatan: currentUser.jabatan,
+        kategori,
+        uraian,
+        lat: currentCoords.lat,
+        lng: currentCoords.lng,
+        foto_base64: base64Kinerja,
+        foto_hash: hashFotoKinerjaAktif
       });
-      const json = await res.json();
       hideLoader();
       alert(json.message);
       if (json.status === "success" || json.duplicate) {
@@ -1225,7 +1380,7 @@
       }
     } catch (e) {
       hideLoader();
-      alert("Gagal mengirim laporan.");
+      if (e.message !== "AUTH_EXPIRED") alert("Gagal mengirim laporan.");
     }
   }
 
@@ -1233,14 +1388,13 @@
   async function muatPantauanTim() {
     showLoader("Memuat pantauan tim...");
     try {
-      const res = await fetch(`${API_URL}?action=pantauan_hari_ini`);
-      const json = await res.json();
+      const json = await apiGet("pantauan_hari_ini");
       if (json.status === "success") {
         const hadirHtml = json.data.kehadiran.map(k => {
           let badgeClass = "bg-gray";
           if (k.status.includes("TEPAT")) badgeClass = "bg-green";
           else if (k.status.includes("TERLAMBAT") || k.status.includes("DINAS")) badgeClass = "bg-amber";
-          else if (k.status.includes("IZIN")) badgeClass = "bg-blue";
+          else if (k.status.includes("IZIN") || k.status.includes("SAKIT")) badgeClass = "bg-blue";
 
           const inisial = (k.nama || "EG").split(" ").map(w => w[0]).slice(0, 2).join("");
           const avatarHtml = k.foto_url
@@ -1268,7 +1422,7 @@
             <div style="flex:1;">
               <div style="font-size:12px;font-weight:700;">${f.nama} <span style="font-weight:400;color:var(--muted);">(${f.jabatan})</span></div>
               <div style="font-size:12px;margin:3px 0;">${f.uraian}</div>
-              <span class="badge bg-green">${f.kategori}</span>
+              <span class="badge bg-green">${f.kategori.replace("_", " ")}</span>
               <span style="font-size:10px;color:var(--muted);margin-left:5px;">Pukul ${f.waktu}</span>
             </div>
           </div>
@@ -1279,17 +1433,15 @@
     hideLoader();
   }
 
-  // REKAP BULANAN PAMONG
+  // REKAP BULANAN PRIBADI
   async function muatRekapBulanan(targetId = null) {
     const idPamong = targetId || currentUser.id_pamong;
     const bulan = document.getElementById("filterBulanRekap").value;
     showLoader("Menghitung rekap bulanan...");
     try {
-      const res = await fetch(`${API_URL}?action=rekap_bulanan&id_pamong=${idPamong}&bulan=${bulan}`);
-      const json = await res.json();
+      const json = await apiGet("rekap_bulanan", { id_pamong: idPamong, bulan: bulan });
       if (json.status === "success") {
         const r = json.rekap.ringkasan;
-
         document.getElementById("rkMasuk").innerText = `${r.masuk_sah} / ${r.target_hari} hari`;
         document.getElementById("rkSkorMasuk").innerText = `Skor Masuk: ${r.skor_masuk}%` + (r.terlambat_masuk > 0 ? ` (${r.terlambat_masuk}x telat)` : "");
 
@@ -1297,7 +1449,7 @@
         document.getElementById("rkSkorPulang").innerText = `Skor Pulang: ${r.skor_pulang}%` + (r.pulang_cepat > 0 ? ` (${r.pulang_cepat}x cepat)` : "");
 
         document.getElementById("rkSkorPresTotal").innerText = `${r.skor_presensi}%`;
-        document.getElementById("rkKetPres").innerText = `Masuk ${r.skor_masuk}% + Pulang ${r.skor_pulang}%` + (r.izin_dinas_luar > 0 ? ` (+${r.izin_dinas_luar} DL/Izin)` : "");
+        document.getElementById("rkKetPres").innerText = `Masuk ${r.skor_masuk}% + Pulang ${r.skor_pulang}%` + (r.izin_dinas_luar > 0 ? ` (+${r.izin_dinas_luar} DL/Izin ACC)` : "");
 
         document.getElementById("rkFoto").innerText = `${r.capaian_foto} / ${r.target_foto} foto`;
         document.getElementById("rkSkorKin").innerText = `Skor Kinerja: ${r.skor_kinerja}%`;
@@ -1310,7 +1462,120 @@
     hideLoader();
   }
 
-  // GABUNGKAN PRESENSI KANTOR + DINAS LUAR/IZIN/SAKIT AGAR SINKRON DI TABEL A CETAK PDF
+  // ============================================================================
+  // TAB EKSKLUSIF ROLE: LURAH (VERIFIKASI ACC / TOLAK IZIN, SAKIT, DINAS LUAR)
+  // ============================================================================
+  async function muatPengajuanLurah() {
+    showLoader("Memuat daftar pengajuan izin/dinas luar...");
+    try {
+      const json = await apiGet("lurah_daftar_pengajuan");
+      if (json.status === "success") {
+        const pending = json.data.pending || [];
+        const riwayat = json.data.riwayat || [];
+
+        const pendingEl = document.getElementById("lurahPendingList");
+        if (pending.length === 0) {
+          pendingEl.innerHTML = '<p style="font-size:12px;color:var(--muted);text-align:center;padding:10px 0;">Tidak ada pengajuan baru yang menunggu persetujuan.</p>';
+        } else {
+          pendingEl.innerHTML = pending.map(item => `
+            <div class="list-item" style="flex-direction:column;gap:8px;">
+              <div style="display:flex;gap:10px;width:100%;">
+                <img src="${item.foto_url}" class="thumb" onclick="window.open('${item.foto_url}', '_blank')" onerror="this.style.display='none'" />
+                <div style="flex:1;">
+                  <div style="font-size:13px;font-weight:700;">${item.nama} <span style="font-weight:400;color:var(--muted);">(${item.jabatan})</span></div>
+                  <div style="font-size:11px;color:var(--muted);margin-top:2px;">
+                    ${formatTanggalIndo(item.tanggal)} pukul ${item.waktu} • <span class="badge bg-amber">${item.kategori.replace("_", " ")}</span>
+                  </div>
+                  <div style="font-size:12px;margin-top:4px;color:var(--text);">${item.uraian}</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;width:100%;justify-content:flex-end;">
+                <button class="btn-danger-sm" onclick="verifikasiIzinLurah('${item.id_laporan}', 'REJECTED')">✕ Tolak</button>
+                <button class="btn-acc-sm" onclick="verifikasiIzinLurah('${item.id_laporan}', 'APPROVED')">✓ ACC / Setujui</button>
+              </div>
+            </div>
+          `).join("");
+        }
+
+        const riwayatEl = document.getElementById("lurahRiwayatList");
+        if (riwayat.length === 0) {
+          riwayatEl.innerHTML = '<p style="font-size:12px;color:var(--muted);text-align:center;">Belum ada riwayat keputusan.</p>';
+        } else {
+          riwayatEl.innerHTML = riwayat.map(item => {
+            const isAcc = item.status === "APPROVED";
+            return `
+              <div class="list-item" style="align-items:center;">
+                <div style="flex:1;">
+                  <div style="font-size:12px;font-weight:700;">${item.nama} <span style="font-weight:400;color:var(--muted);">(${item.kategori.replace("_", " ")})</span></div>
+                  <div style="font-size:11px;color:var(--muted);">${formatTanggalIndo(item.tanggal)} • ${item.uraian}</div>
+                </div>
+                <span class="badge ${isAcc ? "bg-green" : "bg-red"}">${isAcc ? "ACC" : "DITOLAK"}</span>
+              </div>
+            `;
+          }).join("");
+        }
+      }
+    } catch (e) {}
+    hideLoader();
+  }
+
+  async function verifikasiIzinLurah(idLaporan, keputusan) {
+    const label = keputusan === "APPROVED" ? "menyetujui (ACC)" : "menolak";
+    if (!confirm(`Yakin ingin ${label} pengajuan ini?`)) return;
+
+    showLoader("Menyimpan keputusan Lurah...");
+    try {
+      const json = await apiPost({
+        action: "lurah_verifikasi_izin",
+        id_laporan: idLaporan,
+        keputusan: keputusan
+      });
+      hideLoader();
+      alert(json.message);
+      if (json.status === "success") {
+        muatPengajuanLurah();
+        tampilkanDashboard();
+      }
+    } catch (e) {
+      hideLoader();
+      if (e.message !== "AUTH_EXPIRED") alert("Gagal menyimpan verifikasi.");
+    }
+  }
+
+  // ============================================================================
+  // TAB EKSKLUSIF ROLE: PALAPA (REKAP & CETAK PDF A4 SAJA)
+  // ============================================================================
+  async function muatRekapSemuaPalapa() {
+    const bulan = document.getElementById("palapaFilterBulan").value;
+    showLoader("Memuat rekap seluruh pamong...");
+    try {
+      const json = await apiGet("rekap_semua_pamong", { bulan: bulan });
+      if (json.status === "success") {
+        window._palapaRekapCache = json.data;
+        const html = json.data.map((item, idx) => `
+          <div class="list-item" style="justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:13px;font-weight:700;">${item.profil.nama}</div>
+              <div style="font-size:11px;color:var(--muted);">
+                Msk: ${item.ringkasan.masuk_sah} hr (${item.ringkasan.skor_masuk}%) | Plg: ${item.ringkasan.pulang_sah} hr (${item.ringkasan.skor_pulang}%) | Foto: ${item.ringkasan.capaian_foto} | Total: <b>${item.ringkasan.total_persen}%</b> (Rp ${Number(item.ringkasan.nominal_terima).toLocaleString("id-ID")})
+              </div>
+            </div>
+            <button class="btn btn-blue btn-sm" onclick="cetakLaporanA4(window._palapaRekapCache[${idx}])">Cetak PDF</button>
+          </div>
+        `).join("");
+        document.getElementById("palapaRekapList").innerHTML = html;
+      } else {
+        alert(json.message);
+      }
+    } catch (e) {
+      if (e.message !== "AUTH_EXPIRED") alert("Gagal memuat rekap Palapa.");
+    }
+    hideLoader();
+  }
+
+  // ============================================================================
+  // CETAK PDF A4 (DIPAKAI OLEH PALAPA & ADMIN)
+  // ============================================================================
   function gabungkanKehadiranUntukCetak(d) {
     const mapTanggal = new Map();
 
@@ -1326,7 +1591,8 @@
 
     (d.kinerja || []).forEach(k => {
       const kat = String(k.kategori || "").toUpperCase();
-      if (kat === "DINAS_LUAR" || kat === "IZIN" || kat === "SAKIT") {
+      const st = String(k.status || "APPROVED").toUpperCase();
+      if (st === "APPROVED" && (kat === "DINAS_LUAR" || kat === "IZIN" || kat === "SAKIT")) {
         const labelKat = kat.replace("_", " ");
         if (!mapTanggal.has(k.tanggal)) {
           mapTanggal.set(k.tanggal, {
@@ -1349,8 +1615,7 @@
     return Array.from(mapTanggal.values()).sort((a, b) => a.tanggal.localeCompare(b.tanggal));
   }
 
-  // CETAK PDF A4 (FORMAT RINGKASAN TUKIN RINCI + TANGGAL DD-MM-YYYY + 3 TTD)
-  async function cetakLaporanAdmin(d) {
+  async function cetakLaporanA4(d) {
     if (!d) return alert("Data rekap belum dimuat.");
     const cfg = d.config;
     const p = d.profil;
@@ -1381,7 +1646,7 @@
       </tr>
     `).join("") : '<tr><td colspan="5" style="text-align:center;">Tidak ada laporan kegiatan bulan ini.</td></tr>';
 
-    const fotoCards = d.kinerja.filter(k => k.foto_url).map((k, idx) => `
+    const fotoCards = d.kinerja.filter(k => k.foto_url && k.status === "APPROVED").map((k, idx) => `
       <div class="photo-card">
         <img src="${k.foto_url}" />
         <p><b>${idx + 1}. [${k.kategori.replace("_", " ")}] ${formatTanggalIndo(k.tanggal)}</b><br/>${k.uraian}</p>
@@ -1390,7 +1655,7 @@
 
     const ketMasukExtra = [];
     if (r.terlambat_masuk > 0) ketMasukExtra.push(`Terlambat: ${r.terlambat_masuk}x`);
-    if (r.izin_dinas_luar > 0) ketMasukExtra.push(`DL/Izin: ${r.izin_dinas_luar}x`);
+    if (r.izin_dinas_luar > 0) ketMasukExtra.push(`DL/Izin ACC: ${r.izin_dinas_luar}x`);
     const teksDetailMasuk = `${r.masuk_sah} dari ${r.target_hari} hari kerja` + (ketMasukExtra.length ? ` (${ketMasukExtra.join(", ")})` : "");
 
     const ketPulangExtra = [];
@@ -1517,13 +1782,14 @@
     window.print();
   }
 
-  // PANEL ADMIN & MODERASI LAPORAN
+  // ============================================================================
+  // PANEL ADMIN (REKAP, MODERASI LAPORAN, RESET PERANGKAT & PENGATURAN)
+  // ============================================================================
   async function muatRekapSemuaAdmin() {
     const bulan = document.getElementById("adminFilterBulan").value;
     showLoader("Memuat rekap seluruh pamong...");
     try {
-      const res = await fetch(`${API_URL}?action=admin_rekap_semua&bulan=${bulan}`);
-      const json = await res.json();
+      const json = await apiGet("rekap_semua_pamong", { bulan: bulan });
       if (json.status === "success") {
         window._adminRekapCache = json.data;
         const html = json.data.map((item, idx) => `
@@ -1534,7 +1800,7 @@
                 Msk: ${item.ringkasan.masuk_sah} hr (${item.ringkasan.skor_masuk}%) | Plg: ${item.ringkasan.pulang_sah} hr (${item.ringkasan.skor_pulang}%) | Foto: ${item.ringkasan.capaian_foto} | Total: <b>${item.ringkasan.total_persen}%</b> (Rp ${Number(item.ringkasan.nominal_terima).toLocaleString("id-ID")})
               </div>
             </div>
-            <button class="btn btn-blue btn-sm" onclick="cetakLaporanAdmin(window._adminRekapCache[${idx}])">Cetak PDF</button>
+            <button class="btn btn-blue btn-sm" onclick="cetakLaporanA4(window._adminRekapCache[${idx}])">Cetak PDF</button>
           </div>
         `).join("");
         document.getElementById("adminRekapList").innerHTML = html;
@@ -1563,7 +1829,7 @@
               <img src="${lap.foto_url}" class="thumb" onerror="this.style.display='none'" />
               <div style="flex:1;">
                 <div style="font-size:12px;font-weight:700;">${lap.nama_pamong}</div>
-                <div style="font-size:11px;color:var(--muted);">${formatTanggalIndo(lap.tanggal)} ${lap.waktu} • <span class="badge bg-blue">${lap.kategori}</span></div>
+                <div style="font-size:11px;color:var(--muted);">${formatTanggalIndo(lap.tanggal)} ${lap.waktu} • <span class="badge bg-blue">${lap.kategori}</span> (${lap.status})</div>
                 <div style="font-size:12px;margin-top:3px;">${lap.uraian}</div>
               </div>
               <button class="btn-danger-sm" onclick="hapusLaporanAdmin('${lap.id_laporan}')">Hapus</button>
@@ -1572,7 +1838,7 @@
         }
       }
     } catch (e) {
-      alert("Gagal memuat data admin.");
+      if (e.message !== "AUTH_EXPIRED") alert("Gagal memuat data admin.");
     }
     hideLoader();
   }
@@ -1581,23 +1847,62 @@
     if (!confirm("Yakin ingin menghapus laporan ini secara permanen? Foto bukti di Google Drive juga akan dipindahkan ke Sampah.")) return;
     showLoader("Menghapus laporan...");
     try {
-      const res = await fetch(API_URL, {
-        method: "POST",
-        body: JSON.stringify({
-          action: "admin_hapus_kinerja",
-          admin_id: currentUser.id_pamong,
-          id_laporan: idLaporan
-        })
+      const json = await apiPost({
+        action: "admin_hapus_kinerja",
+        id_laporan: idLaporan
       });
-      const json = await res.json();
       alert(json.message);
-      if (json.status === "success") {
-        muatRekapSemuaAdmin();
-      }
+      if (json.status === "success") muatRekapSemuaAdmin();
     } catch (e) {
-      alert("Gagal menghapus laporan.");
+      if (e.message !== "AUTH_EXPIRED") alert("Gagal menghapus laporan.");
     }
     hideLoader();
+  }
+
+  async function muatPerangkatAdmin() {
+    try {
+      const json = await apiGet("admin_daftar_perangkat");
+      if (json.status === "success") {
+        const listEl = document.getElementById("adminDeviceList");
+        listEl.innerHTML = json.data.map(p => {
+          const isBebas = p.role === "ADMIN" || p.role === "ADMIN_ONLY";
+          const ketDev = isBebas
+            ? '<span class="badge bg-green">Bebas Perangkat (Admin)</span>'
+            : (p.devices.length
+                ? p.devices.map(d => `<span class="badge bg-blue" style="margin-right:4px;">${d.label || d.type}</span>`).join("")
+                : '<span class="badge bg-gray">Belum terikat perangkat</span>');
+          const btnReset = (!isBebas && p.devices.length)
+            ? `<button class="btn-danger-sm" onclick="resetPerangkatAdmin('${p.id_pamong}', '${p.nama}')">Reset</button>`
+            : "";
+          return `
+            <div class="list-item" style="justify-content:space-between;align-items:center;">
+              <div>
+                <div style="font-size:12px;font-weight:700;">${p.nama} <span style="font-weight:400;color:var(--muted);">(${p.role})</span></div>
+                <div style="margin-top:4px;">${ketDev}</div>
+              </div>
+              ${btnReset}
+            </div>
+          `;
+        }).join("");
+      }
+    } catch (e) {}
+  }
+
+  async function resetPerangkatAdmin(targetId, nama) {
+    if (!confirm(`Reset ikatan perangkat untuk ${nama}? Pamong tersebut akan dapat mendaftarkan ulang maksimal 1 HP dan 1 PC/Laptop saat login berikutnya.`)) return;
+    showLoader("Mereset perangkat...");
+    try {
+      const json = await apiPost({
+        action: "admin_reset_device",
+        target_id_pamong: targetId
+      });
+      hideLoader();
+      alert(json.message);
+      if (json.status === "success") muatPerangkatAdmin();
+    } catch (e) {
+      hideLoader();
+      if (e.message !== "AUTH_EXPIRED") alert("Gagal mereset perangkat.");
+    }
   }
 
   async function simpanPengaturanAdmin() {
@@ -1608,22 +1913,17 @@
     };
     showLoader("Menyimpan pengaturan...");
     try {
-      const res = await fetch(API_URL, {
-        method: "POST",
-        body: JSON.stringify({
-          action: "admin_update_config",
-          admin_id: currentUser.id_pamong,
-          updates
-        })
+      const json = await apiPost({
+        action: "admin_update_config",
+        updates
       });
-      const json = await res.json();
       alert(json.message);
       if (json.status === "success") {
         sysConfig.RADIUS_MAKS_METER = updates.RADIUS_MAKS_METER;
         updateStatusJarakHeader();
       }
     } catch (e) {
-      alert("Gagal menyimpan pengaturan.");
+      if (e.message !== "AUTH_EXPIRED") alert("Gagal menyimpan pengaturan.");
     }
     hideLoader();
   }
