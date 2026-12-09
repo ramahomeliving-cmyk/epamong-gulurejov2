@@ -205,18 +205,52 @@
     .bg-red { background: #fee2e2; color: #991b1b; }
     .bg-gray { background: #f1f5f9; color: #475569; }
 
-    /* BOTTOM NAVIGATION */
+    /* BOTTOM NAVIGATION DENGAN KOTAK WARNA AKTIF & BADGE MERAH LURAH */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
       border-top: 1px solid var(--border); display: flex; justify-content: space-around;
-      padding: 8px 4px 10px; z-index: 50; box-shadow: 0 -4px 12px rgba(0,0,0,0.04);
+      padding: 6px 6px 8px; gap: 4px; z-index: 50; box-shadow: 0 -4px 12px rgba(0,0,0,0.04);
     }
     .nav-btn {
-      background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 600;
-      display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; flex: 1;
+      position: relative;
+      background: transparent; border: 1.5px solid transparent; color: var(--muted);
+      font-size: 11px; font-weight: 600; border-radius: 13px; padding: 6px 4px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      cursor: pointer; flex: 1; transition: all 0.2s ease;
     }
-    .nav-btn svg { width: 21px; height: 21px; }
-    .nav-btn.active { color: var(--primary); font-weight: 800; }
+    .nav-btn svg { width: 20px; height: 20px; transition: transform 0.2s ease; }
+    .nav-btn.active {
+      background: var(--primary-soft);
+      border-color: #bbf7d0;
+      color: var(--primary);
+      font-weight: 800;
+      box-shadow: 0 2px 6px rgba(15, 81, 50, 0.08);
+    }
+    .nav-btn.active svg { transform: translateY(-1px); }
+
+    .nav-red-dot {
+      position: absolute;
+      top: 4px;
+      right: 16%;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #dc2626;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 16px;
+      text-align: center;
+      border: 1.5px solid #fff;
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.45);
+      animation: pulseRedDot 1.8s infinite;
+    }
+    @keyframes pulseRedDot {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
 
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
@@ -608,6 +642,7 @@
       <span>Rekap</span>
     </button>
     <button class="nav-btn hidden" id="nav-tabLurah" onclick="pindahTab('tabLurah');muatPengajuanLurah();">
+      <span id="badgeLurahPending" class="nav-red-dot hidden">0</span>
       <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
       <span>Lurah</span>
     </button>
@@ -975,6 +1010,29 @@
     location.reload();
   }
 
+  // NOTIFIKASI BADGE BULAT MERAH KHUSUS LURAH
+  function updateBadgeLurah(jumlah) {
+    const dot = document.getElementById("badgeLurahPending");
+    if (!dot) return;
+    if (jumlah > 0) {
+      dot.innerText = jumlah > 99 ? "99+" : jumlah;
+      dot.classList.remove("hidden");
+    } else {
+      dot.innerText = "0";
+      dot.classList.add("hidden");
+    }
+  }
+
+  async function cekNotifLurahBackground() {
+    try {
+      const json = await apiGet("lurah_daftar_pengajuan");
+      if (json.status === "success") {
+        const pending = json.data.pending || [];
+        updateBadgeLurah(pending.length);
+      }
+    } catch (e) {}
+  }
+
   // DASHBOARD UTAMA & SINKRONISASI PRESENSI BERANDA
   async function tampilkanDashboard() {
     document.getElementById("appShell").classList.remove("hidden");
@@ -982,16 +1040,17 @@
     document.getElementById("hdrJabatanUser").innerText = `${currentUser.jabatan} • ${currentUser.wilayah}`;
     renderHeaderAvatar(currentUser.foto_url);
 
+    // Menu Lurah 100% eksklusif hanya untuk role LURAH
     const role = String(currentUser.role || "PAMONG").toUpperCase();
     if (role === "LURAH") {
       document.getElementById("nav-tabLurah").classList.remove("hidden");
+      cekNotifLurahBackground();
     }
     if (role === "PALAPA") {
       document.getElementById("nav-tabPalapa").classList.remove("hidden");
     }
     if (role === "ADMIN" || role === "ADMIN_ONLY") {
       document.getElementById("nav-tabAdmin").classList.remove("hidden");
-      document.getElementById("nav-tabLurah").classList.remove("hidden");
     }
     if (role === "ADMIN_ONLY") {
       document.getElementById("boxTombolPresensi").classList.add("hidden");
@@ -1474,6 +1533,7 @@
       if (json.status === "success") {
         const pending = json.data.pending || [];
         const riwayat = json.data.riwayat || [];
+        updateBadgeLurah(pending.length);
 
         const pendingEl = document.getElementById("lurahPendingList");
         if (pending.length === 0) {
